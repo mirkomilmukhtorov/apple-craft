@@ -149,6 +149,9 @@
       padding-block: 6px;
     }
     .wordmark {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       font-size: 1.0625rem;
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -158,9 +161,13 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 4px;
     }
     .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 10px;
       font-size: 0.8125rem;
       font-weight: 500;
       color: var(--apple-muted);
@@ -231,7 +238,10 @@
         box-shadow 150ms var(--ease-apple-out);
     }
     .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn--sm { min-height: 34px; padding: 0 14px; font-size: 0.8125rem; }
+    .btn--sm { min-height: 44px; padding: 0 16px; font-size: 0.8125rem; }
+    @media (hover: hover) and (pointer: fine) {
+      .btn--sm { min-height: 36px; padding: 0 14px; }
+    }
     .btn--primary {
       background: var(--brand-action);
       color: #ffffff;
@@ -351,6 +361,7 @@
     }
     .search-pill input {
       width: 100%;
+      min-height: 44px;
       border: 0;
       background: transparent;
       color: var(--apple-ink);
@@ -382,7 +393,7 @@
     .tabnav button {
       position: relative;
       z-index: 1;
-      min-height: 36px;
+      min-height: 44px;
       padding: 0 16px;
       border: 0;
       background: transparent;
@@ -391,6 +402,9 @@
       font-weight: 500;
       cursor: pointer;
       transition: color 180ms var(--ease-apple-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .tabnav button { min-height: 36px; }
     }
     .tabnav button[aria-selected="true"] { color: var(--tab-active-fg); }
 
@@ -413,6 +427,11 @@
       background: oklch(0.55 0 0 / 0.25);
       cursor: pointer;
       transition: background-color 200ms var(--ease-apple-out);
+    }
+    .apple-switch::before {
+      content: "";
+      position: absolute;
+      inset: -7px 0;
     }
     .apple-switch[aria-checked="true"] { background: var(--brand-action); }
     .apple-switch::after {
@@ -634,7 +653,7 @@
       gap: 12px;
       font-size: 0.875rem;
     }
-    .slider-row input { accent-color: var(--brand-action); flex: 1; }
+    .slider-row input { accent-color: var(--brand-action); flex: 1; min-height: 44px; }
 
     /* Hairline Accordion */
     .accordion {
@@ -790,7 +809,7 @@
         <div class="hero-actions">
           <button class="npx-pill mono" id="copyNpx" type="button">
             <span>npx github:mirkomilmukhtorov/apple-craft</span>
-            <span id="copyState" style="color:var(--brand-action);font-weight:600">Copy</span>
+            <span id="copyState" style="color:var(--brand-action-hover);font-weight:600">Copy</span>
           </button>
           <button class="btn btn--primary" id="openSheetBtn" type="button">Try draggable sheet</button>
         </div>
@@ -853,7 +872,7 @@
 
         <div class="compare-grid">
           <div class="compare-col">
-            <div class="slop-box">
+            <div class="slop-box" data-audit-ignore="true">
               <div>
                 <div class="slop-eyebrow">NEXT-GEN AI PLATFORM</div>
                 <h3 style="margin-top:6px;font-size:1.35rem;color:#ffffff">Revolutionary Cloud Sync</h3>
@@ -1039,9 +1058,9 @@
   </main>
 
   <footer>
-    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
       <span>apple-craft · MIT License · Zero dependencies</span>
-      <a href="https://github.com/mirkomilmukhtorov/apple-craft" style="color:var(--apple-ink)">View repository on GitHub</a>
+      <a href="https://github.com/mirkomilmukhtorov/apple-craft" style="display:inline-flex;align-items:center;min-height:44px;color:var(--apple-ink)">View repository on GitHub</a>
     </div>
   </footer>
 

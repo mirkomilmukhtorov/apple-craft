@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-09",
+  "cases": [
+    {
+      "id": "01-landing",
+      "name": "SaaS Landing Hero & Feature Strip",
+      "baseline": {
+        "static_lint_findings": 4,
+        "live_dom_findings": 19,
+        "live_score": 0,
+        "rules_triggered": [
+          "computed-contrast",
+          "concentric-radius",
+          "font-smoothing",
+          "no-div-onclick",
+          "no-ease-in-ui",
+          "no-outline-none",
+          "no-transition-all"
+        ]
+      },
+      "apple_craft": {
+        "static_lint_findings": 0,
+        "live_dom_findings": 0,
+        "live_score": 100,
+        "rules_triggered": []
+      }
+    },
+    {
+      "id": "02-settings",
+      "name": "Account Settings & Preferences",
+      "baseline": {
+        "static_lint_findings": 3,
+        "live_dom_findings": 14,
+        "live_score": 0,
+        "rules_triggered": [
+          "computed-contrast",
+          "font-smoothing",
+          "no-ease-in-ui",
+          "no-outline-none",
+          "no-transition-all",
+          "reduced-motion-not-honored",
+          "tap-target-size"
+        ]
+      },
+      "apple_craft": {
+        "static_lint_findings": 0,
+        "live_dom_findings": 0,
+        "live_score": 100,
+        "rules_triggered": []
+      }
+    },
+    {
+      "id": "03-product",
+      "name": "Product Detail (Swatches & Stepper)",
+      "baseline": {
+        "static_lint_findings": 3,
+        "live_dom_findings": 20,
+        "live_score": 0,
+        "rules_triggered": [
+          "computed-contrast",
+          "concentric-radius",
+          "font-smoothing",
+          "no-ease-in-ui",
+          "no-outline-none",
+          "no-transition-all",
+          "reduced-motion-not-honored",
+          "tap-target-size"
+        ]
+      },
+      "apple_craft": {
+        "static_lint_findings": 0,
+        "live_dom_findings": 0,
+        "live_score": 100,
+        "rules_triggered": []
+      }
+    }
+  ]
+}

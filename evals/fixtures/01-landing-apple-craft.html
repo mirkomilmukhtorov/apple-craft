@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Landing Hero — apple-craft</title>
+  <style>
+    :root {
+      --apple-white: #ffffff; --apple-band: #f5f5f7; --apple-ink: #1d1d1f; --apple-muted: #5a5a5f;
+      --brand-action: #0071e3; --brand-hover: #0066cc; --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);
+      --shadow-card: 0 0 0 1px oklch(0 0 0 / 0.06), 0 2px 6px 0 oklch(0 0 0 / 0.04);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; font-family: system-ui, -apple-system, sans-serif; color: var(--apple-ink); background: var(--apple-white); }
+    body { margin: 0; line-height: 1.55; overflow-x: clip; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 20px; }
+    .band-neutral { background: var(--apple-band); }
+    h1 { margin: 0; font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.032em; text-wrap: balance; }
+    p { color: var(--apple-muted); max-width: 60ch; text-wrap: pretty; }
+    .cta {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+      border-radius: 999px; border: 0; background: var(--brand-action); color: #ffffff; font-size: 0.9375rem; font-weight: 500;
+      cursor: pointer; touch-action: manipulation;
+      transition: transform 150ms var(--ease-apple-out), background-color 150ms var(--ease-apple-out);
+    }
+    .cta:active { transform: scale(0.96); }
+    .cta:focus-visible { outline: 2px solid var(--brand-action); outline-offset: 2px; }
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .tile { border-radius: 20px; padding: 8px; background: var(--apple-white); box-shadow: var(--shadow-card); }
+    .tile-inner { border-radius: 12px; padding: 18px; background: var(--apple-band); }
+    @media (hover: hover) and (pointer: fine) { .cta:hover { background: var(--brand-hover); } }
+    @media (prefers-reduced-motion: reduce) { .cta { transition-duration: 0.01ms; transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="wrap">
+      <h1>Notes and tasks that sync in under 250 ms.</h1>
+      <p>Keep projects clear across Mac, iPhone, and web with local-first storage and end-to-end encryption.</p>
+      <button type="button" class="cta">Create workspace</button>
+    </section>
+    <section class="band-neutral">
+      <div class="wrap bento">
+        <article class="tile"><div class="tile-inner"><h2>Offline first</h2><p>Edit without a connection; changes merge automatically when back online.</p></div></article>
+        <article class="tile"><div class="tile-inner"><h2>End-to-end encrypted</h2><p>Keys stay on your devices so workspace content stays private.</p></div></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

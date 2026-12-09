@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings — apple-craft</title>
+  <style>
+    :root {
+      --apple-white: #ffffff; --apple-band: #f5f5f7; --apple-hair: #e8e8ec; --apple-ink: #1d1d1f; --apple-muted: #5a5a5f;
+      --brand-action: #047857; --brand-hover: #065f46; --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);
+      --shadow-card: 0 0 0 1px oklch(0 0 0 / 0.06), 0 2px 6px 0 oklch(0 0 0 / 0.04);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; font-family: system-ui, -apple-system, sans-serif; background: var(--apple-band); color: var(--apple-ink); }
+    body { margin: 0; padding: 32px 20px; line-height: 1.5; }
+    main { max-width: 680px; margin: 0 auto; }
+    h1 { margin: 0 0 20px; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.026em; }
+    .inset-group { background: var(--apple-white); border-radius: 18px; box-shadow: var(--shadow-card); overflow: hidden; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--apple-hair); }
+    .row:last-child { border-bottom: 0; }
+    .hint { color: var(--apple-muted); font-size: 0.875rem; margin-top: 2px; }
+    .switch {
+      position: relative; width: 51px; height: 31px; border-radius: 999px; border: 0; background: var(--brand-action); cursor: pointer;
+      transition: background-color 200ms var(--ease-apple-out);
+    }
+    .switch::before { content: ""; position: absolute; inset: -7px 0; }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 22px; width: 27px; height: 27px; border-radius: 999px; background: #fff;
+      box-shadow: 0 2px 5px oklch(0 0 0 / 0.2);
+    }
+    .switch:focus-visible, .btn:focus-visible { outline: 2px solid var(--brand-action); outline-offset: 2px; }
+    .btn {
+      min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--brand-action); color: #fff; font-weight: 500;
+      cursor: pointer; touch-action: manipulation; transition: transform 150ms var(--ease-apple-out), background-color 150ms var(--ease-apple-out);
+    }
+    .btn:active { transform: scale(0.96); }
+    @media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--brand-hover); } }
+    @media (prefers-reduced-motion: reduce) { .btn, .switch { transition-duration: 0.01ms; transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Account settings</h1>
+    <section class="inset-group" aria-label="Security and notifications">
+      <div class="row">
+        <div><div><strong>Weekly summary email</strong></div><div class="hint">Sent every Monday at 09:00 local time.</div></div>
+        <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Weekly summary email"></button>
+      </div>
+      <div class="row">
+        <div><div><strong>Two-factor authentication</strong></div><div class="hint">Require a verification code when signing in on a new device.</div></div>
+        <button type="button" class="btn">Configure</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

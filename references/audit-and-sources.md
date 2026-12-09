@@ -97,6 +97,17 @@ python3 scripts/generate_tokens.py --accent "#047857" --format tailwind --auto-f
 python3 scripts/generate_tokens.py --accent "#047857" --format swift --auto-fix
 ```
 
+### E. Live Rendered-DOM Chrome Auditor (`scripts/apple_audit.mjs`)
+Launches local Chrome/Chromium via raw Chrome DevTools Protocol (zero npm packages) to measure real rendered contrast (including sliding sibling tab indicators), `44×44px` mobile hit targets, concentric nested radii, horizontal overflow, broken/unsized images, stuck `opacity: 0` reveals, and `prefers-reduced-motion` compliance — outputting a 0–100 Apple Craft Score and optional Light/Dark screenshots:
+
+```bash
+node scripts/apple_audit.mjs http://localhost:3000 --fail-under 90 --screenshots /tmp/audit
+node scripts/apple_audit.mjs demo/index.html --format json
+```
+
+### F. Post-Edit Guard Hook (`scripts/post_edit_hook.py`)
+Wired automatically when installing with `--with-hook`: runs `apple_lint.py` / `swiftui_lint.py` on every edited UI file in under 40 ms so mechanical regressions surface immediately while coding.
+
 ---
 
 ## 3. UI Code Review Output Format

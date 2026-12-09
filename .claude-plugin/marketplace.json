@@ -5,8 +5,8 @@
     {
       "name": "apple-craft",
       "source": "./",
-      "description": "Unified Apple-grade design and engineering skill, drop-in templates, and automated HIG/anti-slop linters.",
-      "version": "3.0.0",
+      "description": "Unified Apple-grade design and engineering skill, live Chrome DOM auditor, templates, edit hooks, and automated HIG/anti-slop linters.",
+      "version": "4.0.0",
       "license": "MIT"
     }
   ]

@@ -17,7 +17,7 @@ const PKG_JSON = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'),
 const RUNTIME_ENTRIES = ['SKILL.md', 'references', 'templates', 'scripts'];
 
 function printHelp() {
-  console.log(`apple-craft v${PKG_JSON.version} — Install the Apple Craft agent skill & templates
+  console.log(`apple-craft v${PKG_JSON.version} — Install the Apple Craft agent skill, templates & edit hooks
 
 Usage:
   npx github:mirkomilmukhtorov/apple-craft [options]
@@ -27,16 +27,17 @@ Options:
                       antigravity, gemini, cursor
   --project           Install into ./.agents/skills/apple-craft in cwd
   --dest <dir>        Install skill directly into a custom directory
-  --templates <dir>   Copy drop-in starter templates (CSS, TS, Swift, JSON) to <dir>
+  --templates <dir>   Copy drop-in starter templates (CSS, TS, Swift, Kotlin, JSON) to <dir>
+  --with-hook         Wire post-edit lint hook (.claude/settings.local.json) in current project
   --dry-run           Show planned operations without writing files
   -v, --version       Print version
   -h, --help          Show this help message
 
 Examples:
   npx github:mirkomilmukhtorov/apple-craft
-  npx github:mirkomilmukhtorov/apple-craft --agent claude
+  npx github:mirkomilmukhtorov/apple-craft --agent claude --with-hook
   npx github:mirkomilmukhtorov/apple-craft --agent cursor
-  npx github:mirkomilmukhtorov/apple-craft --project
+  npx github:mirkomilmukhtorov/apple-craft --project --with-hook
   npx github:mirkomilmukhtorov/apple-craft --templates ./src/design
 `);
 }
@@ -47,6 +48,7 @@ function parseArgs(argv) {
     project: false,
     dest: null,
     templatesDir: null,
+    withHook: false,
     dryRun: false,
     help: false,
     version: false,
@@ -57,6 +59,7 @@ function parseArgs(argv) {
     if (arg === '-h' || arg === '--help') opts.help = true;
     else if (arg === '-v' || arg === '--version') opts.version = true;
     else if (arg === '--project') opts.project = true;
+    else if (arg === '--with-hook') opts.withHook = true;
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--agent' && argv[i + 1]) opts.agent = argv[++i].toLowerCase();
     else if (arg.startsWith('--agent=')) opts.agent = arg.slice('--agent='.length).toLowerCase();
@@ -106,6 +109,43 @@ function installSkillTo(targetDir, dryRun) {
   console.log(`${dryRun ? '[dry-run] ' : ''}Installed apple-craft -> ${targetDir}`);
 }
 
+function installPostEditHook(cwd, skillDir, dryRun) {
+  const hookScript = path.join(skillDir, 'scripts', 'post_edit_hook.py');
+  const command = `python3 "${hookScript}"`;
+  const settingsPath = path.join(cwd, '.claude', 'settings.local.json');
+
+  let existing = {};
+  if (fs.existsSync(settingsPath)) {
+    try {
+      existing = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    } catch {
+      existing = {};
+    }
+  }
+
+  existing.hooks = existing.hooks || {};
+  const postToolUse = Array.isArray(existing.hooks.PostToolUse) ? existing.hooks.PostToolUse : [];
+  const alreadyPresent = postToolUse.some((entry) =>
+    JSON.stringify(entry).includes('post_edit_hook.py'),
+  );
+
+  if (!alreadyPresent) {
+    postToolUse.push({
+      matcher: 'Edit|Write',
+      hooks: [{ type: 'command', command }],
+    });
+  }
+  existing.hooks.PostToolUse = postToolUse;
+
+  if (dryRun) {
+    console.log(`[dry-run] register PostToolUse hook -> ${settingsPath}`);
+    return;
+  }
+  fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+  fs.writeFileSync(settingsPath, `${JSON.stringify(existing, null, 2)}\n`, 'utf8');
+  console.log(`Registered PostToolUse lint hook -> ${settingsPath}`);
+}
+
 function installCursorRule(cwd, dryRun) {
   const skillDest = path.join(cwd, '.agents', 'skills', 'apple-craft');
   installSkillTo(skillDest, dryRun);
@@ -133,6 +173,7 @@ function installCursorRule(cwd, dryRun) {
     fs.writeFileSync(rulePath, mdc, 'utf8');
     console.log(`Installed Cursor rule -> ${rulePath}`);
   }
+  return skillDest;
 }
 
 function resolveAgentTargets(agent, home) {
@@ -143,9 +184,7 @@ function resolveAgentTargets(agent, home) {
     gemini: path.join(home, '.gemini', 'skills', 'apple-craft'),
   };
 
-  if (agent === 'all') {
-    return Object.values(map);
-  }
+  if (agent === 'all') return Object.values(map);
 
   if (agent === 'auto') {
     const detected = [];
@@ -180,31 +219,33 @@ function main() {
     const target = path.resolve(cwd, opts.templatesDir);
     copyEntry(path.join(PKG_ROOT, 'templates'), target, opts.dryRun);
     console.log(`${opts.dryRun ? '[dry-run] ' : ''}Copied starter templates -> ${target}`);
-    if (!opts.project && !opts.dest && opts.agent === 'auto') return;
+    if (!opts.project && !opts.dest && !opts.withHook && opts.agent === 'auto') return;
   }
+
+  let primaryInstalledDir = null;
 
   if (opts.dest) {
-    installSkillTo(path.resolve(cwd, opts.dest), opts.dryRun);
-    return;
+    primaryInstalledDir = path.resolve(cwd, opts.dest);
+    installSkillTo(primaryInstalledDir, opts.dryRun);
+  } else if (opts.agent === 'cursor') {
+    primaryInstalledDir = installCursorRule(cwd, opts.dryRun);
+  } else if (opts.project) {
+    primaryInstalledDir = path.join(cwd, '.agents', 'skills', 'apple-craft');
+    installSkillTo(primaryInstalledDir, opts.dryRun);
+  } else {
+    const targets = resolveAgentTargets(opts.agent, home);
+    primaryInstalledDir = targets[0];
+    for (const target of targets) {
+      installSkillTo(target, opts.dryRun);
+    }
   }
 
-  if (opts.agent === 'cursor') {
-    installCursorRule(cwd, opts.dryRun);
-    return;
-  }
-
-  if (opts.project) {
-    installSkillTo(path.join(cwd, '.agents', 'skills', 'apple-craft'), opts.dryRun);
-    return;
-  }
-
-  const targets = resolveAgentTargets(opts.agent, home);
-  for (const target of targets) {
-    installSkillTo(target, opts.dryRun);
+  if (opts.withHook && primaryInstalledDir) {
+    installPostEditHook(cwd, primaryInstalledDir, opts.dryRun);
   }
 
   const agySkillsJson = path.join(home, '.gemini', 'config', 'skills.json');
-  if (fs.existsSync(agySkillsJson)) {
+  if (!opts.project && !opts.dest && fs.existsSync(agySkillsJson)) {
     try {
       const text = fs.readFileSync(agySkillsJson, 'utf8');
       if (text.includes('"include_only"') && !text.includes('"apple-craft"')) {

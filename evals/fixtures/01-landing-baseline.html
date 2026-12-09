@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Landing Hero — Baseline</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #ffffff; color: #111827; }
+    .hero { padding: 40px 24px; max-width: 1100px; margin: 0 auto; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.2em; font-size: 11px; color: #9ca3af; }
+    .cta {
+      display: inline-block; padding: 6px 14px; background: #38bdf8; color: #ffffff;
+      border-radius: 6px; border: 0; outline: none; transition: all 350ms ease-in;
+    }
+    .cta:hover { transform: translateY(-4px); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .card {
+      border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .card-inner { background: #f3f4f6; border-radius: 12px; padding: 12px; }
+    .muted { color: #9ca3af; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <div class="eyebrow">INTRODUCING CLOUD 3.0</div>
+    <h1>Next-Gen Revolutionary Workspace</h1>
+    <p class="muted">Trusted by 50,000+ blazingly fast teams worldwide.</p>
+    <div onClick="alert('go')" class="cta">Get Started</div>
+    <div class="cards">
+      <div class="card"><div class="card-inner"><h3>Fast</h3><p class="muted">Super quick sync.</p></div></div>
+      <div class="card"><div class="card-inner"><h3>Smart</h3><p class="muted">AI powered workflows.</p></div></div>
+      <div class="card"><div class="card-inner"><h3>Secure</h3><p class="muted">Enterprise grade.</p></div></div>
+    </div>
+  </main>
+</body>
+</html>

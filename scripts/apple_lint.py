@@ -175,8 +175,8 @@ def lint_file(path: Path) -> List[Finding]:
         if not stripped or stripped.startswith("//") or stripped.startswith("*"):
             continue
 
-        # 1. transition: all / transition-all
-        if (ext in CSS_EXTENSIONS and RE_TRANSITION_ALL_CSS.search(stripped)) or (
+        # 1. transition: all / transition-all (support CSS inside <style> blocks in .html/.vue/.svelte too)
+        if RE_TRANSITION_ALL_CSS.search(stripped) or (
             ext in MARKUP_EXTENSIONS and RE_TRANSITION_ALL_TW.search(stripped)
         ):
             if not is_disabled(disabled, "no-transition-all"):
@@ -226,7 +226,7 @@ def lint_file(path: Path) -> List[Finding]:
                 )
 
         # 4. outline: none without focus-visible replacement
-        if ext in CSS_EXTENSIONS and RE_OUTLINE_NONE_CSS.search(stripped):
+        if RE_OUTLINE_NONE_CSS.search(stripped):
             if "focus-visible" not in stripped and "box-shadow" not in stripped:
                 if not is_disabled(disabled, "no-outline-none"):
                     findings.append(

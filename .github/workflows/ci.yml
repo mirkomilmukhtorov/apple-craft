@@ -22,11 +22,14 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run unit tests (Python scripts, npx CLI, metadata & links)
+      - name: Run full unit & live Chrome DOM test suite
         run: python3 -m unittest discover -s tests -v
 
       - name: Dogfood apple_lint on templates and demo
         run: python3 scripts/apple_lint.py templates/ demo/ --fail-on low
 
-      - name: Dogfood swiftui_lint on SwiftUI template
+      - name: Dogfood swiftui_lint on SwiftUI templates
         run: python3 scripts/swiftui_lint.py templates/ --fail-on low
+
+      - name: Live headless-Chrome Apple Craft audit on demo (must score >= 95)
+        run: node scripts/apple_audit.mjs demo/index.html --fail-under 95

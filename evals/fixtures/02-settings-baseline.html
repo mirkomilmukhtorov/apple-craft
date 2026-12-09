@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings — Baseline</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f9fafb; color: #1f2937; padding: 20px; }
+    .panel { max-width: 720px; margin: 0 auto; border: 1px solid #d1d5db; border-radius: 12px; padding: 16px; background: #fff; }
+    .subcard { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-top: 12px; background: #f3f4f6; }
+    .hint { color: #a1a1aa; font-size: 13px; }
+    .save { padding: 4px 10px; background: #22c55e; color: #fff; border: 0; border-radius: 4px; transition: all 400ms ease-in; outline: none; }
+    .save:hover { transform: scale(1.04); }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>Account Settings</h1>
+    <div class="subcard">
+      <div><strong>Email alerts</strong></div>
+      <div class="hint">Receive weekly digest notifications.</div>
+      <button class="save">Save</button>
+    </div>
+    <div class="subcard">
+      <div><strong>Two-factor auth</strong></div>
+      <div class="hint">Protect sign-in with an authenticator app.</div>
+      <button class="save">Enable</button>
+    </div>
+  </main>
+</body>
+</html>

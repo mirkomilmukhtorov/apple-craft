@@ -12,12 +12,15 @@ HIG_CHECKER = REPO_ROOT / "scripts" / "hig_checker.py"
 APPLE_LINT = REPO_ROOT / "scripts" / "apple_lint.py"
 SWIFTUI_LINT = REPO_ROOT / "scripts" / "swiftui_lint.py"
 GEN_TOKENS = REPO_ROOT / "scripts" / "generate_tokens.py"
+POST_EDIT_HOOK = REPO_ROOT / "scripts" / "post_edit_hook.py"
+APPLE_AUDIT = REPO_ROOT / "scripts" / "apple_audit.mjs"
 CLI_MJS = REPO_ROOT / "bin" / "cli.mjs"
 
 
-def run_py(script: Path, *args: str) -> subprocess.CompletedProcess:
+def run_py(script: Path, *args: str, stdin_text: str | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(script), *args],
+        input=stdin_text,
         capture_output=True,
         text=True,
         check=False,
@@ -137,11 +140,11 @@ class TestAppleLint(unittest.TestCase):
 
 
 class TestSwiftUILint(unittest.TestCase):
-    def test_dogfood_apple_theme_swift_is_clean(self) -> None:
-        swift_template = REPO_ROOT / "templates" / "AppleTheme.swift"
-        res = run_py(SWIFTUI_LINT, str(swift_template), "--format", "json", "--fail-on", "low")
+    def test_dogfood_all_swift_templates_are_clean(self) -> None:
+        res = run_py(SWIFTUI_LINT, str(REPO_ROOT / "templates"), "--format", "json", "--fail-on", "low")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         data = json.loads(res.stdout)
+        self.assertGreaterEqual(data["files_scanned"], 2)
         self.assertEqual(data["findings_count"], 0, data["findings"])
 
     def test_catches_swiftui_violations(self) -> None:
@@ -178,7 +181,7 @@ class TestSwiftUILint(unittest.TestCase):
             self.assertTrue(expected.issubset(rules), f"Missing rules: {expected - rules}")
 
 
-class TestGenerateTokens(unittest.TestCase):
+class TestGenerateTokensAndHook(unittest.TestCase):
     def test_generates_compliant_tokens_and_auto_fixes_low_contrast(self) -> None:
         res = run_py(GEN_TOKENS, "--accent", "#38BDF8", "--format", "json", "--auto-fix")
         self.assertEqual(res.returncode, 0, res.stderr)
@@ -192,15 +195,27 @@ class TestGenerateTokens(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertTrue(len(out.stdout.strip()) > 40)
 
+    def test_post_edit_hook_detects_violation_on_edited_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bad = Path(tmpdir) / "bad.css"
+            bad.write_text(".x { transition: all 300ms ease-in; }\n", encoding="utf-8")
+            payload = json.dumps({"tool_input": {"file_path": str(bad)}})
+            advisory = run_py(POST_EDIT_HOOK, stdin_text=payload)
+            self.assertEqual(advisory.returncode, 0)
+            self.assertIn("no-transition-all", advisory.stdout)
+
+            strict = run_py(POST_EDIT_HOOK, "--strict", stdin_text=payload)
+            self.assertEqual(strict.returncode, 1)
+
 
 class TestNpxInstallerCLI(unittest.TestCase):
-    def test_cli_project_cursor_and_templates(self) -> None:
+    def test_cli_project_cursor_templates_and_hook(self) -> None:
         node = shutil.which("node")
         if not node:
             self.skipTest("node not installed")
         with tempfile.TemporaryDirectory() as tmpdir:
             res_proj = subprocess.run(
-                [node, str(CLI_MJS), "--project"],
+                [node, str(CLI_MJS), "--project", "--with-hook"],
                 cwd=tmpdir,
                 capture_output=True,
                 text=True,
@@ -208,6 +223,8 @@ class TestNpxInstallerCLI(unittest.TestCase):
             )
             self.assertEqual(res_proj.returncode, 0, res_proj.stdout + res_proj.stderr)
             self.assertTrue((Path(tmpdir) / ".agents" / "skills" / "apple-craft" / "SKILL.md").exists())
+            hook_cfg = json.loads((Path(tmpdir) / ".claude" / "settings.local.json").read_text(encoding="utf-8"))
+            self.assertIn("post_edit_hook.py", json.dumps(hook_cfg))
 
             res_cursor = subprocess.run(
                 [node, str(CLI_MJS), "--agent", "cursor"],
@@ -227,8 +244,37 @@ class TestNpxInstallerCLI(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(res_tpl.returncode, 0, res_tpl.stdout + res_tpl.stderr)
-            self.assertTrue((Path(tmpdir) / "design" / "apple-tokens.css").exists())
-            self.assertTrue((Path(tmpdir) / "design" / "apple-tokens.tokens.json").exists())
+            self.assertTrue((Path(tmpdir) / "design" / "AppleMacScene.swift").exists())
+            self.assertTrue((Path(tmpdir) / "design" / "AppleMotion.kt").exists())
+
+
+class TestLiveBrowserAudit(unittest.TestCase):
+    def test_live_audit_scores_demo_100_and_flags_baseline(self) -> None:
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        demo_res = subprocess.run(
+            [node, str(APPLE_AUDIT), str(REPO_ROOT / "demo" / "index.html"), "--format", "json", "--fail-under", "95"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if demo_res.returncode == 2 and "Could not find Chrome" in demo_res.stderr:
+            self.skipTest("Chrome/Chromium not available in environment")
+        self.assertEqual(demo_res.returncode, 0, demo_res.stdout + demo_res.stderr)
+        demo_data = json.loads(demo_res.stdout)
+        self.assertEqual(demo_data["score"], 100, demo_data["findings"])
+
+        base_res = subprocess.run(
+            [node, str(APPLE_AUDIT), str(REPO_ROOT / "evals" / "fixtures" / "01-landing-baseline.html"), "--format", "json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(base_res.returncode, 0, base_res.stderr)
+        base_data = json.loads(base_res.stdout)
+        self.assertLess(base_data["score"], 50)
+        self.assertGreater(len(base_data["findings"]), 0)
 
 
 class TestSkillMetadataJsonAndLinks(unittest.TestCase):
@@ -243,6 +289,7 @@ class TestSkillMetadataJsonAndLinks(unittest.TestCase):
             REPO_ROOT / "templates" / "apple-tokens.tokens.json",
             REPO_ROOT / ".claude-plugin" / "plugin.json",
             REPO_ROOT / ".claude-plugin" / "marketplace.json",
+            REPO_ROOT / "evals" / "results.json",
         ):
             data = json.loads(json_file.read_text(encoding="utf-8"))
             self.assertIsInstance(data, dict)
@@ -252,6 +299,7 @@ class TestSkillMetadataJsonAndLinks(unittest.TestCase):
             REPO_ROOT / "SKILL.md",
             REPO_ROOT / "README.md",
             REPO_ROOT / "CONTRIBUTING.md",
+            REPO_ROOT / "evals" / "README.md",
             *sorted((REPO_ROOT / "references").glob("*.md")),
         ]
         link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
