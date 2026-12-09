@@ -607,6 +607,87 @@
     }
     .plus-btn:active { transform: scale(0.96); }
 
+    /* Verified apple.com Floating Gallery Pill (Play/Pause + Timed Progress Dots) */
+    .gallery-controls-wrap {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+    }
+    .gallery-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dotnav-pill,
+    .play-pill {
+      height: 56px;
+      border-radius: 999px;
+      background: rgba(210, 210, 215, 0.64);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .play-pill {
+      width: 56px;
+      border: 0;
+      display: grid;
+      place-items: center;
+      color: var(--apple-ink);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-apple-out), background-color 180ms var(--ease-apple-curtain);
+    }
+    .play-pill:active { transform: scale(0.96); }
+    .dotnav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 8px;
+    }
+    .dotnav-dot {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .dotnav-track {
+      position: relative;
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      transition: width 320ms var(--ease-apple-curtain), background-color 200ms var(--ease-apple-curtain);
+    }
+    .dotnav-dot[aria-selected="true"] .dotnav-track { width: 48px; }
+    .dotnav-dot-fill {
+      position: absolute;
+      inset: 0;
+      background: rgb(0, 0, 0);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    :root[data-theme="dark"] .dotnav-pill,
+    :root[data-theme="dark"] .play-pill {
+      background: rgba(66, 66, 69, 0.72);
+      color: #ffffff;
+    }
+    :root[data-theme="dark"] .dotnav-track { background: rgba(255, 255, 255, 0.40); }
+    :root[data-theme="dark"] .dotnav-dot-fill { background: #ffffff; }
+    @media (prefers-reduced-transparency: reduce) {
+      .dotnav-pill, .play-pill {
+        background: rgb(232, 232, 237);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      :root[data-theme="dark"] .dotnav-pill,
+      :root[data-theme="dark"] .play-pill { background: rgb(51, 51, 54); }
+    }
+
     /* Motion & Concentric Lab */
     .track {
       margin-top: 12px;
@@ -967,6 +1048,18 @@
             data-body="Run scripts/hig_checker.py for contrast/targets/concentric math, scripts/apple_lint.py on CSS/TSX/HTML, scripts/swiftui_lint.py on SwiftUI views, and scripts/generate_tokens.py to pair any brand hex with verified 4.5:1 contrast.">+</button>
         </article>
       </div>
+
+      <div class="wrap gallery-controls-wrap">
+        <div class="gallery-controls" aria-label="Shelf playback controls">
+          <button class="play-pill" id="galleryPlayBtn" type="button" aria-label="Play highlights" aria-pressed="false">▶</button>
+          <div class="dotnav-pill" role="tablist" aria-label="Shelf slides" id="galleryDots">
+            <button class="dotnav-dot" type="button" role="tab" aria-selected="true" aria-label="Slide 1" data-slide="0"><span class="dotnav-track"><span class="dotnav-dot-fill"></span></span></button>
+            <button class="dotnav-dot" type="button" role="tab" aria-selected="false" aria-label="Slide 2" data-slide="1"><span class="dotnav-track"><span class="dotnav-dot-fill"></span></span></button>
+            <button class="dotnav-dot" type="button" role="tab" aria-selected="false" aria-label="Slide 3" data-slide="2"><span class="dotnav-track"><span class="dotnav-dot-fill"></span></span></button>
+            <button class="dotnav-dot" type="button" role="tab" aria-selected="false" aria-label="Slide 4" data-slide="3"><span class="dotnav-track"><span class="dotnav-dot-fill"></span></span></button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Band 4: Neutral Interactive Motion & Concentric Radius Lab -->
@@ -1170,10 +1263,65 @@
     document.getElementById('incBtn').addEventListener('click', () => { qty = Math.min(99, qty + 1); syncQty(); });
     document.getElementById('decBtn').addEventListener('click', () => { qty = Math.max(1, qty - 1); syncQty(); });
 
-    // Horizontal snap shelf paddles
+    // Horizontal snap shelf paddles + verified apple.com Floating Gallery Pill
     const rail = document.getElementById('shelfRail');
-    document.getElementById('shelfPrev').addEventListener('click', () => rail.scrollBy({ left: -340, behavior: 'smooth' }));
-    document.getElementById('shelfNext').addEventListener('click', () => rail.scrollBy({ left: 340, behavior: 'smooth' }));
+    const shelfCards = Array.from(rail.querySelectorAll('.shelf-card'));
+    const dotBtns = Array.from(document.querySelectorAll('.dotnav-dot'));
+    const playBtn = document.getElementById('galleryPlayBtn');
+    let activeSlide = 0;
+    let playing = false;
+    let slideStart = 0;
+    let playRaf = 0;
+
+    function selectSlide(idx, scrollRail = true) {
+      activeSlide = (idx + dotBtns.length) % dotBtns.length;
+      dotBtns.forEach((btn, i) => {
+        const isCurrent = i === activeSlide;
+        btn.setAttribute('aria-selected', String(isCurrent));
+        btn.querySelector('.dotnav-dot-fill').style.transform = isCurrent && !playing ? 'scaleX(1)' : 'scaleX(0)';
+      });
+      if (scrollRail && shelfCards[activeSlide]) {
+        shelfCards[activeSlide].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+      }
+    }
+    function tickGallery(now) {
+      if (!playing) return;
+      const elapsed = now - slideStart;
+      const progress = Math.min(1, elapsed / 3800);
+      const fill = dotBtns[activeSlide]?.querySelector('.dotnav-dot-fill');
+      if (fill) fill.style.transform = `scaleX(${progress.toFixed(3)})`;
+      if (progress >= 1) {
+        slideStart = now;
+        selectSlide(activeSlide + 1, true);
+      }
+      playRaf = requestAnimationFrame(tickGallery);
+    }
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.setAttribute('aria-pressed', String(playing));
+      playBtn.setAttribute('aria-label', playing ? 'Pause highlights' : 'Play highlights');
+      playBtn.textContent = playing ? '❚❚' : '▶';
+      cancelAnimationFrame(playRaf);
+      if (playing) {
+        slideStart = performance.now();
+        playRaf = requestAnimationFrame(tickGallery);
+      } else {
+        selectSlide(activeSlide, false);
+      }
+    });
+    dotBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playing = false;
+        playBtn.setAttribute('aria-pressed', 'false');
+        playBtn.textContent = '▶';
+        cancelAnimationFrame(playRaf);
+        selectSlide(Number(btn.dataset.slide), true);
+      });
+    });
+    selectSlide(0, false);
+
+    document.getElementById('shelfPrev').addEventListener('click', () => selectSlide(activeSlide - 1, true));
+    document.getElementById('shelfNext').addEventListener('click', () => selectSlide(activeSlide + 1, true));
 
     // Quiet + feature modal
     const dialog = document.getElementById('featureDialog');

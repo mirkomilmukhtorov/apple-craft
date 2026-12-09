@@ -1,10 +1,10 @@
 # Apple Store Web Visual System
 
-Brand-agnostic web visual architecture built around Apple Store surface rhythm, layered `oklch` elevation, true dark-mode surfaces, optical typography, Apple micro-copy discipline, and accessible browser chrome. Pair these neutral tokens with **one project-specific primary action color** and ink color.
+Brand-agnostic web visual architecture grounded in verified live `apple.com` typography scales, layout breakpoints, radii, frosted blur tiers, layered `oklch` elevation, true dark-mode surfaces, and Apple micro-copy discipline. Pair these neutral tokens with **one project-specific primary action color** and ink color.
 
 ---
 
-## 1. Core Neutral & Elevation Tokens (CSS)
+## 1. Core Neutral, Link & Elevation Tokens (CSS)
 
 For a ready-to-drop stylesheet with all tokens, bands, dark mode, frosted chrome, and browser surfaces, copy [../templates/apple-tokens.css](../templates/apple-tokens.css).
 
@@ -17,25 +17,35 @@ For a ready-to-drop stylesheet with all tokens, bands, dark mode, frosted chrome
   --apple-hair: #e8e8ec;
   --apple-tile: #ececf0;
   --apple-ink: #1d1d1f;
-  --apple-muted: #5a5a5f;       /* 6.3:1 on #f5f5f7, 6.8:1 on #ffffff */
+  --apple-muted: #5a5a5f;        /* >= 6.3:1 on #f5f5f7 and #ffffff */
 
-  /* Replace per project: ONE primary action color (>= 4.5:1 with white text) */
-  --brand-action: #0071e3;      /* 4.7:1 with #ffffff */
+  /* Replace per project: ONE primary action color + accessible text-link variant */
+  --brand-action: #0071e3;       /* filled buttons & focus rings (4.7:1 with white) */
   --brand-action-hover: #0066cc;
+  --brand-link: #0066cc;         /* inline links on #ffffff (5.57:1) & #f5f5f7 (5.11:1) */
   --brand-focus-ring: rgb(0 113 227 / 0.16);
 
-  /* Radii hierarchy (concentric: outer = inner + padding) */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
-  --radius-feature: 24px;
-  --radius-pill: 999px;
+  /* Verified apple.com 6-step radius hierarchy */
+  --radius-control: 8px;         /* compact buttons & tight controls */
+  --radius-card: 12px;           /* inputs, configurator option tiles */
+  --radius-panel: 16px;          /* settings panels, sheets */
+  --radius-store-card: 18px;     /* standard Store cards & mobile sheet top radius */
+  --radius-product-card: 20px;   /* medium hardware cards */
+  --radius-showcase: 28px;       /* flagship showcase cards & large modals */
+  --radius-pill: 999px;          /* CTAs, search pill, tabnav, floating gallery pill */
 
-  /* Official apple.com motion curves */
-  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);
-  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);
-  --ease-apple-curtain: cubic-bezier(0.4, 0, 0.6, 1);
-  --ease-apple-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Verified apple.com frosted blur tiers */
+  --blur-bar: saturate(180%) blur(20px); /* sticky localnav & frosted bars */
+  --blur-pill: blur(20px);               /* floating gallery pills & tabnav platters */
+  --blur-modal: blur(32px);              /* full-screen / sheet modal backdrops */
+
+  /* Verified apple.com motion curves */
+  --ease-apple-curtain: cubic-bezier(0.4, 0, 0.6, 1);    /* #1 live apple.com curve */
+  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);        /* primary deceleration */
+  --ease-apple-classic: cubic-bezier(0.28, 0.11, 0.32, 1); /* smooth nav & scroll ease */
+  --ease-apple-swift: cubic-bezier(0, 0, 0.2, 1);        /* swift UI settle */
+  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);      /* .tabnav & crisp reveals */
+  --ease-apple-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS drawer / sheet slide */
 
   /* Layered transparent shadows (Light Mode) */
   --shadow-apple-card:
@@ -55,37 +65,67 @@ For a ready-to-drop stylesheet with all tokens, bands, dark mode, frosted chrome
 }
 ```
 
+> **Why Apple separates `--brand-action` (`#0071e3`) from `--brand-link` (`#0066cc`):** `#0071e3` passes `4.7:1` with white button text, but drops to `4.2:1` when used as inline text on `#f2f2f5` controls. Stepping inline links one notch darker (`#0066cc`, `5.11:1` on `#f5f5f7`) keeps every light band WCAG AA compliant.
+
 ---
 
-## 2. True Apple Dark Mode (Elevation Ladder & Media Discipline)
+## 2. Verified `apple.com` Typography Scale (San Francisco Optical Curve)
 
-Apple never inverts light mode into flat `#000000` boxes with neon borders. Instead, dark mode communicates depth through a **calm elevated gray ladder**:
+Measured directly from live `apple.com` stylesheets. Notice how San Francisco switches optical masters at `20px`: **Display** (`>= 21px`) starts slightly positive (`+0.011em`) and tightens smoothly through `0` at `40px` to `-0.015em` at `80–96px`; **Text** (`<= 17px`) uses tight negative tracking (`-0.022em` at `17px` body) for dense legibility:
+
+| Role | Size | Line-Height | Weight | Letter-Spacing | Use |
+| --- | --- | --- | --- | --- | --- |
+| Standalone Display | `96px` | `1.04` | `600` | `-0.015em` | Flagship hero statement (desktop XL) |
+| Super Display | `80px` | `1.05` | `600` | `-0.015em` | Primary hero headline |
+| Elevated Headline | `64px` | `1.06` | `600` | `-0.009em` | Major section headline |
+| Headline | `48px` | `1.08` | `600` | `-0.003em` | Standard section title |
+| Reduced Headline | `40px` | `1.10` | `600` | `0em` | Secondary section / tablet hero |
+| Callout | `32px` | `1.125` | `600` | `+0.004em` | Feature bento lead / mobile hero |
+| Tile Headline | `28px` | `1.14` | `600` | `+0.007em` | Store card & shelf headline |
+| Intro Elevated | `24px` | `1.33` | `400` | `+0.009em` | Hero lede (`1.17` when `600`) |
+| Intro | `21px` | `1.38` | `400` | `+0.011em` | Section subhead |
+| **Body (Apple standard)** | **`17px`** | **`1.47`** | **`400`** | **`-0.022em`** | Default prose (`1.24` tight in tiles) |
+| Body Reduced | `14px` | `1.43` | `400` | `-0.016em` | Prices, secondary UI, controls |
+| Caption / Footer | `12px` | `1.33` | `400` | `-0.010em` | Footnotes, legal bar, directory links |
+
+- Apply `-webkit-font-smoothing: antialiased` on `html`, `text-wrap: balance` on display/headlines, `text-wrap: pretty` on short copy, `65–75ch` reading measure, and `font-variant-numeric: tabular-nums` on dynamic numbers.
+- When pairing a non-SF custom display font (which often needs tighter optical tracking), keep display tracking between `-0.02em` and `-0.036em` (never tighter than `-0.04em`) and reset body tracking to `0`.
+
+---
+
+## 3. Verified `apple.com` Breakpoints & Container Grid
+
+| Breakpoint | Media Query | Container Max-Width | Grid Notes |
+| --- | --- | --- | --- |
+| **XLarge** | `min-width: 1441px` | `1680px` hero · `1260px` bento | `24px` column & row inner gutters |
+| **Large (Desktop)** | `1069px – 1440px` | `980px` editorial/footer · `1260px` shelf | `44px` global nav + `52px` sticky localnav |
+| **Medium (Tablet)** | `735px – 1068px` | `692px` editorial | `<= 1023px` store grid collapse; `<= 833px` nav & footer accordion |
+| **Small (Mobile)** | `max-width: 734px` | `87.5%` fluid (`420px` hero text cap) | `<= 480px` compact phone spacing |
+
+---
+
+## 4. True Apple Dark Mode (Elevation Ladder & Media Discipline)
 
 | Layer | Light Mode | Apple Dark Mode | Role |
 | --- | --- | --- | --- |
-| Base ground (recessed) | `#f5f5f7` | `#000000` (or `#0b0b0d`) | Page canvas, alternating dark band |
+| Base ground (recessed) | `#f5f5f7` | `#000000` | Page canvas, dark ground |
 | Primary surface | `#ffffff` | `#1c1c1e` | Cards, inset panels, modals |
 | Secondary / elevated surface | `#f2f2f5` | `#2c2c2e` | Inputs, search pills, popovers, sheets |
 | Tertiary / hover fill | `#ececf0` | `#3a3a3c` | Pressed controls, hovered pills |
 | Hairline separator | `#e8e8ec` | `oklch(1 0 0 / 0.12)` | Row dividers, structural boundaries |
-| Primary / secondary ink | `#1d1d1f` / `#5a5a5f` | `#f5f5f7` / `#a1a1a6` | High contrast without harsh halation |
-| Resting card edge | Layered `oklch` shadow | `0 0 0 1px oklch(1 0 0 / 0.08)` | Single crisp translucent white ring |
-| Image edge | `oklch(0 0 0 / 0.09)` | `oklch(1 0 0 / 0.10)` | Pure white only (never tinted gray) |
+| Primary / secondary ink | `#1d1d1f` / `#5a5a5f` | `#f5f5f7` / `#a1a1a6` | Crisp contrast without glare |
+| Inline link color | `#0066cc` | `#2997ff` | Accessible text links on both grounds |
+| Resting card edge | Layered `oklch` shadow | `0 0 0 1px oklch(1 0 0 / 0.10)` | Single crisp translucent white ring |
+| Image edge | `oklch(0 0 0 / 0.09)` | `oklch(1 0 0 / 0.10)` | Pure neutral only (never tinted gray) |
 
-Dark-mode craft rules:
-1. **Set `color-scheme: dark`** on `:root[data-theme="dark"]` / `.dark` so native scrollbars, form controls, and date pickers adopt dark chrome automatically.
-2. **Desaturate bright accents slightly on dark grounds** (`#2997ff` for inline text links on dark instead of `#0071e3`, while keeping filled button surfaces `>= 4.5:1` with their label).
-3. **Protect white-background product photos:** Keep product photography stages a soft neutral (`#f2f2f5` or `#e8e8ec` with gentle corner radius) instead of dumping bright white cutouts onto pure `#000000`, or use dark-lit product photography where available.
+Always set `color-scheme: dark` on `:root[data-theme="dark"]` / `.dark`, and keep white-background product cutouts inside neutral stages so they never glare on `#000000`.
 
 ---
 
-## 3. Full-Bleed Alternating Surface Rhythm
-
-Alternate clean white (`#ffffff`) and neutral (`#f5f5f7`) horizontal bands so sections separate naturally without boxing every block into cards. This creates full-bleed bands inside a centered `max-w-7xl` container with zero horizontal scrollbar overflow:
+## 5. Full-Bleed Alternating Surface Rhythm, Shadows & Radii
 
 ```css
 .storefront-curtain { overflow-x: clip; }
-
 .apple-band {
   position: relative;
   --band-bg: transparent;
@@ -93,45 +133,31 @@ Alternate clean white (`#ffffff`) and neutral (`#f5f5f7`) horizontal bands so se
   box-shadow: 0 0 0 100vmax var(--band-bg);
   clip-path: inset(0 -100vmax);
 }
-
 .apple-band--white { --band-bg: var(--apple-white); }
 .apple-band--neutral { --band-bg: var(--apple-band); }
-
 .storefront-screen { padding-block: clamp(3rem, 6.5vw, 5.5rem); }
 ```
 
----
-
-## 4. Shadows vs. Borders, Concentric Radii & Image Outlines
-
-- **Shadows vs. borders:**
-  - Use **layered transparent `oklch` shadows** (`--shadow-apple-card`, `--shadow-apple-float`) for cards, elevated panels, dropdowns, modals, and floating bars.
-  - Use **`1px` borders** (`var(--apple-hair)`) for dividers, table rows, layout separators, active focus/selection borders, and essential form input boundaries (`>= 3:1` contrast).
-  - Never combine a solid `1px` border and a wide soft shadow on a resting card (ghost card).
-- **Concentric border radius:** For nested rounded containers with `padding <= 24px`, enforce:
-  ```text
-  outerRadius = innerRadius + padding
-  ```
-  Verify with `python3 scripts/hig_checker.py concentric <inner> <padding>`.
-- **Image micro-outlines:** Frame bright editorial photography with an inset `1px` pure-neutral outline (`outline: 1px solid var(--outline-image); outline-offset: -1px;`)—never slate/zinc/brand tint, which picks up surface color and reads as dirt on the edge.
+- **Shadows vs. borders:** Layered transparent `oklch` shadows for cards/containers/floating bars; `1px` borders for dividers, table rows, focus/selection edges, and essential input boundaries (`>= 3:1`). Never double-declare both (ghost card).
+- **Concentric border radius:** For nested rounded containers with `padding <= 24px`, enforce `outerRadius = innerRadius + padding` (`python3 scripts/hig_checker.py concentric <inner> <padding>`).
+- **Image micro-outlines:** `outline: 1px solid var(--outline-image); outline-offset: -1px;` (`oklch(0 0 0 / 0.09)` light, `oklch(1 0 0 / 0.10)` dark).
 
 ---
 
-## 5. Translucent Materials, Vibrancy & Fallbacks
+## 6. Translucent Materials, Vibrancy & Fallbacks
 
-Apply `backdrop-filter` **only to floating functional chrome** (sticky headers, bottom bars, floating pill controls, curtains)—never as decorative glass badges over photos and never stacked glass-on-glass.
+Apply `backdrop-filter` **only to floating functional chrome** (sticky bars, floating gallery pills, tabnav platters, modal backdrops)—never glass badges over photos and never glass-on-glass:
 
 ```css
 .apple-frosted-bar {
   background: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: var(--blur-bar);
+  -webkit-backdrop-filter: var(--blur-bar);
   border-bottom: 1px solid oklch(0 0 0 / 0.06);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .apple-frosted-bar,
-  .search-panel {
+  .apple-frosted-bar, .search-panel {
     background-color: var(--apple-white) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -146,71 +172,10 @@ Apply `backdrop-filter` **only to floating functional chrome** (sticky headers, 
 }
 ```
 
-- **Scroll edge separation:** Keep the sticky bar hairline invisible at scroll `y = 0` and reveal it cleanly once content scrolls underneath.
-- **Vibrancy over blur:** Never place flat light-gray text on translucent layers; bump contrast and weight (`500`) so labels remain `>= 4.5:1` over moving photography.
-
 ---
 
-## 6. Typography & Optical Craft
+## 7. Apple Micro-Copy, Icons & Browser Surfaces
 
-From WWDC 2020 *The Details of UI Typography*:
-
-```css
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-.display-headline {
-  font-size: clamp(2.25rem, 1.35rem + 3vw, 3.65rem);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.032em; /* size-specific: -0.02em to -0.036em; floor -0.04em */
-  font-optical-sizing: auto;
-  text-wrap: balance;
-}
-
-p, li, figcaption {
-  line-height: 1.55;
-  letter-spacing: 0;
-  text-wrap: pretty;
-}
-
-.numeric { font-variant-numeric: tabular-nums; }
-```
-
-- **Tracking & leading scale inversely with size:** Display `1.0–1.12` / `-0.02em` to `-0.036em`; section titles `1.2–1.3` / `-0.014em`; body `1.5–1.65` / `0`.
-- **Measure:** Keep reading columns within `65–75ch`.
-- **Punctuation:** Use true ellipsis `…` (`Loading…`), curly quotes `“ ”`, and non-breaking spaces (`10&nbsp;MB`, `⌘&nbsp;K`).
-- **Multilingual & extended scripts:** Verify glyph stroke parity across scripts (extended Cyrillic, Greek, Arabic, CJK); scope an explicit fallback family via `[lang="..."]` when a Latin display face lacks extended glyphs so fallback characters never bold unevenly.
-
----
-
-## 7. Apple Micro-Copy & Writing Voice
-
-Half of what makes an interface feel like Apple is calm, disciplined writing:
-- **Short rhythmic clauses over paragraphs:** Lead with what changed or what the product does, then one crisp supporting clause.
-- **Concrete facts over hollow adjectives:** Prefer `"18-hour battery"`, `"Under 250 ms sync"`, or `"Encrypted end to end"` over `"Blazingly fast, revolutionary, next-generation solution"`.
-- **Sentence case everywhere:** No `ALL CAPS` kickers, no title-cased sentences, no exclamation marks on routine UI confirmations.
-- **Verb + Object buttons:** `"Save changes"`, `"Export CSV"`, `"Delete workspace"`—never vague `"Submit"`, `"Click here"`, or `"OK"` on destructive actions.
-- **Calm, recovery-first errors:** State what happened plainly + the exact fix (`"Couldn't save changes. Check your connection and try again."`), never blame the user or dump raw error codes.
-- **Useful empty states:** Name what lives here and give one direct action to create or reset filters—never write cutesy jokes or guilt copy.
-
----
-
-## 8. Icons, Optical Alignment & Browser Surfaces
-
-### Icon stroke matched to text weight (24px grid)
-| Adjacent text weight | Stroke width |
-| --- | --- |
-| Regular (`400`, 14–16px) | `1.5px` |
-| Medium / Semibold (`500–600`) | `2px` |
-| Bold (`700`) or standalone emphasis | `2.5px` |
-
-- **One `currentColor` SVG per icon**; outline default, filled active; flip directional icons in RTL (`scale: -1 1`) without flipping logos, checkmarks, or media controls.
-- **Optical alignment:** Icon-side button padding = `text-side - 2px`; shift play triangles `+2px` right.
-- **Hit areas:** Minimum `44×44px` touch (`>= 40×40px` dense desktop); expand small icons via a non-overlapping `::after` pseudo-element.
-- **Browser surfaces:** Always theme `::selection`, `caret-color`, `:focus-visible`, `touch-action: manipulation`, `-webkit-tap-highlight-color: transparent`, and `overscroll-behavior: contain` on overlays, and gate hover elevation behind `@media (hover: hover) and (pointer: fine)`.
+- **Micro-copy voice:** Short rhythmic clauses, concrete numbers over adjectives (`"240 ms p95"` not `"blazingly fast"`), sentence case throughout, verb + object buttons (`"Save changes"`, `"Create workspace"`), calm recovery-first errors, useful empty states, true `…` and curly quotes.
+- **Icons:** Match stroke to adjacent text (`1.5px` regular, `2px` medium/semibold, `2.5px` bold); one `currentColor` SVG per icon; outline default / filled active; optical padding (`icon-side = text-side - 2px`, play triangle `+2px`); RTL mirror directional arrows only.
+- **Hit areas & browser surfaces:** `>= 44×44px` touch (`>= 40px` dense desktop), expanded with `::before`/`::after` when visible glyph is smaller; theme `::selection`, `caret-color`, `:focus-visible`, `touch-action: manipulation`, `-webkit-tap-highlight-color: transparent`, `overscroll-behavior: contain`, and gate hover transforms behind `@media (hover: hover) and (pointer: fine)`.

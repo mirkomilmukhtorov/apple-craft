@@ -35,15 +35,17 @@ For a ready-to-drop TypeScript module with all curves, springs, `projectMomentum
 
 ```css
 :root {
-  /* Verified apple.com cubic-bezier curves */
-  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);     /* default reveals, tabnav, micro-transitions */
-  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);       /* swift deceleration settles */
-  --ease-apple-curtain: cubic-bezier(0.4, 0, 0.6, 1);   /* search/menu curtain drop & stagger */
-  --ease-apple-drawer: cubic-bezier(0.32, 0.72, 0, 1);  /* iOS-native sheet / drawer slide */
+  /* Verified live apple.com cubic-bezier curves (2026) */
+  --ease-apple-curtain: cubic-bezier(0.4, 0, 0.6, 1);     /* #1 live apple.com curve: curtains, menus, timed tracks */
+  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);         /* primary deceleration ease-out */
+  --ease-apple-classic: cubic-bezier(0.28, 0.11, 0.32, 1);/* classic Apple nav & scroll settle */
+  --ease-apple-swift: cubic-bezier(0, 0, 0.2, 1);         /* swift UI deceleration */
+  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);       /* .tabnav sliding pill & crisp reveals */
+  --ease-apple-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* iOS-native sheet / drawer slide */
 
   /* Strong design-engineering variants */
-  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);    /* snappy popovers & dropdowns */
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);/* on-screen morphing & clip-path wipes */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);      /* snappy popovers & dropdowns */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);  /* on-screen morphing & clip-path wipes */
 }
 ```
 

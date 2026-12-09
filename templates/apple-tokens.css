@@ -14,22 +14,33 @@
   --apple-ink: #1d1d1f;
   --apple-muted: #5a5a5f; /* >= 6.3:1 on #f5f5f7 and #ffffff */
 
-  /* Replace per project: ONE primary action color (>= 4.5:1 with white text) */
+  /* Replace per project: ONE primary action color (>= 4.5:1 with white) + accessible inline link */
   --brand-action: #0071e3;
   --brand-action-hover: #0066cc;
+  --brand-link: #0066cc; /* >= 5.1:1 on #f5f5f7 and 5.57:1 on #ffffff */
   --brand-focus-ring: rgb(0 113 227 / 0.16);
 
-  /* Concentric radii hierarchy (outer = inner + padding when padding <= 24px) */
+  /* Verified apple.com 6-step radii hierarchy (outer = inner + padding when padding <= 24px) */
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-panel: 16px;
+  --radius-store-card: 18px;
+  --radius-product-card: 20px;
   --radius-feature: 24px;
+  --radius-showcase: 28px;
   --radius-pill: 999px;
 
-  /* Verified apple.com cubic-bezier motion curves */
-  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);
-  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);
+  /* Verified apple.com frosted blur tiers */
+  --blur-bar: saturate(180%) blur(20px);
+  --blur-pill: blur(20px);
+  --blur-modal: blur(32px);
+
+  /* Verified live apple.com cubic-bezier motion curves (2026) */
   --ease-apple-curtain: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-apple-decel: cubic-bezier(0, 0, 0.5, 1);
+  --ease-apple-classic: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --ease-apple-swift: cubic-bezier(0, 0, 0.2, 1);
+  --ease-apple-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-apple-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -63,6 +74,7 @@
   --apple-hair: oklch(1 0 0 / 0.12);
   --apple-ink: #f5f5f7;
   --apple-muted: #a1a1a6;
+  --brand-link: #2997ff;
 
   --shadow-apple-card: 0 0 0 1px oklch(1 0 0 / 0.08);
   --shadow-apple-card-hover: 0 0 0 1px oklch(1 0 0 / 0.14);
@@ -118,8 +130,9 @@ a,
 }
 
 .apple-body {
-  line-height: 1.55;
-  letter-spacing: 0;
+  font-size: 1.0625rem; /* Apple web & iOS 17px body standard */
+  line-height: 1.4706;
+  letter-spacing: -0.022em;
   text-wrap: pretty;
 }
 

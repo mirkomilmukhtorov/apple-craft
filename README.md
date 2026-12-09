@@ -84,10 +84,10 @@ apple-craft/
 │   └── cli.mjs                           # Zero-dep Node 18+ npx installer (--agent, --project, --templates, --with-hook)
 ├── references/
 │   ├── modes.md                          # Focused playbooks: build, distill, polish, animate, audit, native
-│   ├── web-apple-store.md                # Surface bands, dark elevation ladder, oklch shadows, typography, micro-copy, icons
+│   ├── web-apple-store.md                # Live-verified 96px->12px SF typography scale, 1680/1260/980px grids, radii, dark ladder, blur tiers, micro-copy
 │   ├── motion-physics.md                 # Official apple.com curves, WWDC springs (Web/SwiftUI/Compose), scroll & view transitions, haptics
 │   ├── interaction-recipes.md            # 7 deep recipes: clip-path tabs, origin popovers, instant tooltips, stacked toasts, scaling drawer, hold-to-confirm, velocity interruption
-│   ├── components-web.md                 # Sticky localnav, search pill, snap shelf, draggable bottom sheet, bento, switch, stepper, swatches, tabnav, accordion
+│   ├── components-web.md                 # Sticky localnav, search pill, snap shelf, floating progress-dot gallery pill, sticky configurator, draggable sheet, bento, switch, stepper, tabnav, directory footer
 │   ├── before-after-cookbook.md          # 10 side-by-side anti-slop Before -> After transformations
 │   ├── native-apple-and-mobile.md        # Apple HIG, Liquid Glass (GlassEffectContainer), SF Symbols, .sensoryFeedback, macOS shortcuts, Live Activities, folding displays
 │   └── audit-and-sources.md              # Pre-ship checklist, automated CLI docs, review table format, brand pairing, WWDC/HIG links

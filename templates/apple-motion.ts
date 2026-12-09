@@ -4,11 +4,13 @@
  * Designing Fluid Interfaces (WWDC 2018) momentum & rubber-banding math.
  */
 
-/** Verified apple.com cubic-bezier curves as [x1, y1, x2, y2] tuples. */
+/** Verified live apple.com cubic-bezier curves (2026) as [x1, y1, x2, y2] tuples. */
 export const APPLE_CURVES = {
-  out: [0.33, 1, 0.68, 1] as const,
-  decel: [0, 0, 0.5, 1] as const,
   curtain: [0.4, 0, 0.6, 1] as const,
+  decel: [0, 0, 0.5, 1] as const,
+  classic: [0.28, 0.11, 0.32, 1] as const,
+  swift: [0, 0, 0.2, 1] as const,
+  out: [0.33, 1, 0.68, 1] as const,
   drawer: [0.32, 0.72, 0, 1] as const,
   outStrong: [0.23, 1, 0.32, 1] as const,
   inOutStrong: [0.77, 0, 0.175, 1] as const,

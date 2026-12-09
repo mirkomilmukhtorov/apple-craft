@@ -1,6 +1,6 @@
 {
   "name": "apple-craft",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Unified Apple-grade design and engineering skill, live Chrome DOM auditor, drop-in templates, edit hooks, and automated HIG/anti-slop linters for Web, iOS/macOS, and Android.",
   "license": "MIT",
   "repository": "https://github.com/mirkomilmukhtorov/apple-craft",

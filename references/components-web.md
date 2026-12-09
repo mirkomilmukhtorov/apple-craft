@@ -580,7 +580,196 @@ export function SelectableChip({
 
 ---
 
-## 9. Hydration-Safe Scroll Reveal & Zero-CLS Action Button
+## 9. Floating Gallery Pill (`Play/Pause` + Timed Progress Dots)
+
+Signature `apple.com` floating pill anchored below product-highlight galleries, using verified live scrim tokens (`rgba(210, 210, 215, 0.64)` light / `rgba(66, 66, 69, 0.72)` dark + `blur(20px)`, with solid `prefers-reduced-transparency` fallbacks):
+
+```css
+.apple-gallery-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.apple-dotnav-pill,
+.apple-play-pill {
+  height: 56px;
+  border-radius: 999px;
+  background: rgba(210, 210, 215, 0.64);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.apple-play-pill {
+  width: 56px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(29 29 31);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-apple-out), background-color 180ms var(--ease-apple-curtain);
+}
+.apple-play-pill:active { transform: scale(0.96); }
+
+.apple-dotnav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 8px;
+}
+
+/* Each dot button owns a true 44x44px hit target around its 8px -> 48px visual track */
+.apple-dot {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.apple-dot-track {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  transition: width 320ms var(--ease-apple-curtain), background-color 200ms var(--ease-apple-curtain);
+}
+.apple-dot[aria-selected="true"] .apple-dot-track { width: 48px; }
+.apple-dot-progress {
+  position: absolute;
+  inset: 0;
+  background: rgb(0, 0, 0);
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+}
+
+:root[data-theme="dark"] .apple-dotnav-pill,
+:root[data-theme="dark"] .apple-play-pill {
+  background: rgba(66, 66, 69, 0.72);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .apple-dot-track { background: rgba(255, 255, 255, 0.40); }
+:root[data-theme="dark"] .apple-dot-progress { background: #ffffff; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .apple-dotnav-pill, .apple-play-pill {
+    background: rgb(232, 232, 237);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :root[data-theme="dark"] .apple-dotnav-pill,
+  :root[data-theme="dark"] .apple-play-pill {
+    background: rgb(51, 51, 54);
+  }
+}
+```
+
+Always pause auto-advance under `prefers-reduced-motion: reduce` and when the user manually clicks a dot.
+
+---
+
+## 10. Sticky Split Product Configurator (`Buy` Page Pattern)
+
+Left column (`~62%`) holds a sticky rounded (`18px` / `28px`) media showcase; right column (`~38%`) scrolls through structured option groups (`Model`, `Finish`, `Storage`) with `12px` selectable option tiles and dimmed upcoming steps:
+
+```css
+.apple-configurator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .apple-configurator { grid-template-columns: 1fr; }
+}
+
+.apple-configurator-stage {
+  position: sticky;
+  top: 76px; /* clears 52px sticky localnav + 24px air */
+  border-radius: var(--radius-store-card, 18px);
+  background: var(--apple-band);
+  overflow: hidden;
+  outline: 1px solid var(--outline-image);
+  outline-offset: -1px;
+}
+
+.apple-option-tile {
+  width: 100%;
+  min-height: 74px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid oklch(0 0 0 / 0.16);
+  background: var(--apple-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-apple-out), box-shadow 150ms var(--ease-apple-out);
+}
+.apple-option-tile[aria-checked="true"] {
+  border-color: var(--brand-action);
+  box-shadow: inset 0 0 0 1px var(--brand-action);
+}
+.apple-configurator-step[data-locked="true"] {
+  opacity: 0.42;
+  transition: opacity 240ms var(--ease-apple-curtain);
+}
+```
+
+Pair with a sticky bottom summary bar (`backdrop-filter: var(--blur-bar)`) showing the live tabular price and single primary commit button.
+
+---
+
+## 11. Apple Directory Footer & Legal Hairline Strip
+
+Matches `ac-globalfooter`: `#f5f5f7` light / `#1d1d1f` dark ground, `980px` max-width column, `12px` typography (`lh 1.33`, `ls -0.01em`), breadcrumb header, 5 balanced directory columns collapsing into `<details>` accordions at `<= 833px`, and a clean legal strip:
+
+```css
+.apple-footer {
+  background: var(--apple-band);
+  color: oklch(0 0 0 / 0.56);
+  font-size: 12px;
+  line-height: 1.333;
+  letter-spacing: -0.01em;
+}
+:root[data-theme="dark"] .apple-footer {
+  background: #1d1d1f;
+  color: oklch(1 0 0 / 0.56);
+}
+.apple-footer-inner {
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 24px 22px 28px;
+}
+.apple-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  padding-block: 20px;
+  border-top: 1px solid var(--apple-hair);
+  border-bottom: 1px solid var(--apple-hair);
+}
+@media (max-width: 833px) {
+  .apple-footer-grid { grid-template-columns: 1fr; gap: 0; }
+}
+.apple-footer a {
+  color: oklch(0 0 0 / 0.72);
+  text-decoration: none;
+}
+:root[data-theme="dark"] .apple-footer a { color: oklch(1 0 0 / 0.80); }
+.apple-footer a:hover { text-decoration: underline; }
+```
+
+---
+
+## 12. Hydration-Safe Scroll Reveal & Zero-CLS Action Button
 
 - **Hydration-Safe `MotionReveal`:** Render SSR HTML at full `opacity: 1`. Only after hydration + `IntersectionObserver` confirms an element sits below the viewport does it hide (`y: 12px` desktop / `7px` phone, `0.985` media scale). Never nest reveals, never wrap sticky chrome/footers, attach one shared passive `scroll` + `scrollend` fallback sweep so fast flings never strand a section at `opacity: 0`, and bypass under reduced motion.
 - **Zero-CLS Server-Confirmed Button:** Stack `idle`, `loading`, and `confirmed` labels in the same CSS grid cell (`grid-area: 1 / 1`) so width and height stay locked across states. Crossfade via `opacity`/`transform` (`180–240ms`), expose only the active label to assistive tech, and expire confirmations in state so scrolling never replays stale receipts.

@@ -1,6 +1,6 @@
 {
   "name": "apple-craft",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Unified Apple-grade design and engineering agent skill, live headless-Chrome DOM auditor, starter templates, and automated HIG/anti-slop linters for Web, iOS/macOS, and Android.",
   "license": "MIT",
   "type": "module",

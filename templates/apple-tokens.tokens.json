@@ -81,6 +81,11 @@
         "$type": "color",
         "$description": "Hover fill for primary action"
       },
+      "actionLightLink": {
+        "$value": "#0066cc",
+        "$type": "color",
+        "$description": "Inline link color verified >= 5.1:1 on #f5f5f7 and #ffffff"
+      },
       "actionDarkLink": {
         "$value": "#2997ff",
         "$type": "color",
@@ -92,8 +97,10 @@
     "control": { "$value": "8px", "$type": "dimension" },
     "card": { "$value": "12px", "$type": "dimension" },
     "panel": { "$value": "16px", "$type": "dimension" },
+    "storeCard": { "$value": "18px", "$type": "dimension" },
     "productCard": { "$value": "20px", "$type": "dimension" },
     "feature": { "$value": "24px", "$type": "dimension" },
+    "showcase": { "$value": "28px", "$type": "dimension" },
     "pill": { "$value": "999px", "$type": "dimension" }
   },
   "spacing": {
@@ -110,9 +117,11 @@
   },
   "motion": {
     "curve": {
-      "appleOut": { "$value": [0.33, 1, 0.68, 1], "$type": "cubicBezier" },
-      "appleDecel": { "$value": [0, 0, 0.5, 1], "$type": "cubicBezier" },
       "appleCurtain": { "$value": [0.4, 0, 0.6, 1], "$type": "cubicBezier" },
+      "appleDecel": { "$value": [0, 0, 0.5, 1], "$type": "cubicBezier" },
+      "appleClassic": { "$value": [0.28, 0.11, 0.32, 1], "$type": "cubicBezier" },
+      "appleSwift": { "$value": [0, 0, 0.2, 1], "$type": "cubicBezier" },
+      "appleOut": { "$value": [0.33, 1, 0.68, 1], "$type": "cubicBezier" },
       "appleDrawer": { "$value": [0.32, 0.72, 0, 1], "$type": "cubicBezier" },
       "outStrong": { "$value": [0.23, 1, 0.32, 1], "$type": "cubicBezier" }
     },

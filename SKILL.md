@@ -30,7 +30,7 @@ live Chrome DevTools DOM auditor—while keeping **brand palette and voice separ
 | Web palette, bands, dark elevation ladder, shadows, typography, micro-copy, icons | [references/web-apple-store.md](references/web-apple-store.md) |
 | Official `apple.com` curves, WWDC springs (Web + SwiftUI + Compose), scroll/view transitions, haptics, gesture math | [references/motion-physics.md](references/motion-physics.md) |
 | 7 deep interaction recipes (clip-path tabs, origin-aware popovers, instant tooltips, stacked toasts, background-scaling drawer, hold-to-confirm, mid-flight spring interruption) | [references/interaction-recipes.md](references/interaction-recipes.md) |
-| Web component blueprints (sticky localnav, search pill, snap shelf, draggable sheet, bento, inset group, switch, stepper, swatches, tabnav, accordion, rolling number, chips) | [references/components-web.md](references/components-web.md) |
+| Web component blueprints (sticky localnav, search pill, snap shelf, floating progress-dot gallery pill, sticky split configurator, draggable sheet, bento, inset group, switch, stepper, swatches, tabnav, accordion, directory footer) | [references/components-web.md](references/components-web.md) |
 | 10 concrete Before → After anti-slop transformations | [references/before-after-cookbook.md](references/before-after-cookbook.md) |
 | Native HIG, Liquid Glass (`GlassEffectContainer`), SF Symbols, `.sensoryFeedback`, macOS shortcuts, Live Activities, folding displays, Compose parity | [references/native-apple-and-mobile.md](references/native-apple-and-mobile.md) |
 | Full audit checklist, CLI tool guides, review table, brand pairing, WWDC/HIG URLs | [references/audit-and-sources.md](references/audit-and-sources.md) |
