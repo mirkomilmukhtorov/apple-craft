@@ -1,103 +1,140 @@
 # apple-craft
 
-A unified, progressive-disclosure Agent Skill, drop-in template kit, and automated craft linter for building calm, physical, Apple-grade interfaces across **Web (CSS, React/Next.js, Tailwind)**, **native Apple platforms (iOS, macOS, visionOS, watchOS, SwiftUI, Liquid Glass, folding displays)**, and **cross-platform Android (Jetpack Compose)**.
+[![CI](https://github.com/mirkomilmukhtorov/apple-craft/actions/workflows/ci.yml/badge.svg)](https://github.com/mirkomilmukhtorov/apple-craft/actions/workflows/ci.yml)
+[![Interactive Demo](https://img.shields.io/badge/demo-live%20showcase-0071e3)](https://mirkomilmukhtorov.github.io/apple-craft/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1d1d1f.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-047857.svg)](package.json)
 
-Designed for AI coding agents (**Antigravity**, **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and any `SKILL.md`-compatible agent) so projects keep their own brand identity on top of an Apple-caliber structural, motion, and accessibility foundation.
+**A unified, progressive-disclosure Agent Skill, drop-in template kit, and automated HIG/anti-slop linter for building calm, physical, Apple-grade interfaces across Web, iOS/macOS, and Android.**
 
-## Repository Structure
+Works out of the box with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Cursor** — keeping each project's own brand palette on top of an Apple-caliber structural, motion, and accessibility foundation.
+
+**[Try the Live Interactive Showcase →](https://mirkomilmukhtorov.github.io/apple-craft/)**
+
+---
+
+## Visual Preview
+
+| Light Mode (Apple Store Surface Rhythm) | True Dark Mode (`#000000` → `#1c1c1e` → `#2c2c2e`) |
+| :---: | :---: |
+| ![apple-craft Light Mode preview](assets/preview-light.png) | ![apple-craft Dark Mode preview](assets/preview-dark.png) |
+
+### Before vs. After (Same Prompt)
+
+![Before generic template vs After apple-craft](assets/before-after.png)
+
+---
+
+## Quick Install (`npx`)
+
+### Option 1: Direct zero-dependency `npx` installer (auto-detects installed agents)
+
+```bash
+npx github:mirkomilmukhtorov/apple-craft
+```
+
+Target a specific agent, project directory, or copy starter templates directly into your codebase:
+
+```bash
+# Specific agent
+npx github:mirkomilmukhtorov/apple-craft --agent claude
+npx github:mirkomilmukhtorov/apple-craft --agent antigravity
+npx github:mirkomilmukhtorov/apple-craft --agent codex
+npx github:mirkomilmukhtorov/apple-craft --agent cursor       # writes .cursor/rules/apple-craft.mdc
+npx github:mirkomilmukhtorov/apple-craft --agent all
+
+# Project-scoped (.agents/skills/apple-craft)
+npx github:mirkomilmukhtorov/apple-craft --project
+
+# Copy drop-in CSS, TS, SwiftUI & W3C JSON templates directly into your app
+npx github:mirkomilmukhtorov/apple-craft --templates ./src/design
+```
+
+### Option 2: Vercel `skills` CLI (`skills.sh`)
+
+```bash
+npx skills add mirkomilmukhtorov/apple-craft
+```
+
+### Option 3: Claude Code Plugin Marketplace
+
+```text
+/plugin marketplace add mirkomilmukhtorov/apple-craft
+/plugin install apple-craft@apple-craft-marketplace
+```
+
+### Option 4: Manual `git clone`
+
+```bash
+git clone https://github.com/mirkomilmukhtorov/apple-craft.git ~/.agents/skills/apple-craft
+```
+
+---
+
+## What's Inside
 
 ```text
 apple-craft/
 ├── SKILL.md                              # Master playbook, anti-slop ban list, quick reference, progressive routing
+├── bin/
+│   └── cli.mjs                           # Zero-dependency Node 18+ npx installer (auto-detect, --agent, --project, --templates)
 ├── references/
-│   ├── web-apple-store.md                # Surface bands, dark-mode elevation ladder, oklch shadows, typography, micro-copy, icons
+│   ├── web-apple-store.md                # Surface bands, dark elevation ladder, oklch shadows, typography, micro-copy, icons
 │   ├── motion-physics.md                 # Official apple.com curves, WWDC springs (Web/SwiftUI/Compose), scroll & view transitions, haptics
-│   ├── components-web.md                 # Sticky localnav, search pill, snap shelf, draggable bottom sheet, bento, inset group, switch, stepper, swatches, tabnav, accordion, rolling number, chips
+│   ├── components-web.md                 # Sticky localnav, search pill, snap shelf, draggable bottom sheet, bento, switch, stepper, swatches, tabnav, accordion
 │   ├── before-after-cookbook.md          # 10 side-by-side anti-slop Before -> After transformations
-│   ├── native-apple-and-mobile.md        # Apple HIG, Liquid Glass (GlassEffectContainer), SF Symbols, .sensoryFeedback, macOS shortcuts, Live Activities, folding displays, Compose parity
+│   ├── native-apple-and-mobile.md        # Apple HIG, Liquid Glass (GlassEffectContainer), SF Symbols, .sensoryFeedback, macOS shortcuts, Live Activities, folding displays
 │   └── audit-and-sources.md              # Pre-ship checklist, automated script docs, review table format, brand pairing, WWDC/HIG links
 ├── templates/
 │   ├── apple-tokens.css                  # Drop-in CSS tokens (light + dark ladder, bands, curves, shadows, frosted chrome, shelves)
 │   ├── apple-motion.ts                   # Drop-in TypeScript curves, WWDC springs, projectMomentum(), rubberband(), gesture helpers
-│   └── AppleTheme.swift                  # Drop-in SwiftUI AppleMotion, adaptive colors, TypeScale, tactile ButtonStyles
+│   ├── AppleTheme.swift                  # Drop-in SwiftUI AppleMotion, adaptive colors, TypeScale, tactile ButtonStyles
+│   └── apple-tokens.tokens.json          # W3C DTCG Design Tokens JSON (Figma Variables / Style Dictionary / Tailwind v4)
 ├── scripts/
-│   ├── hig_checker.py                    # Zero-dependency Python 3 WCAG contrast, tap-target, concentric-radius & batch checker
-│   └── apple_lint.py                     # Zero-dependency Python 3 static anti-slop & motion linter for CSS/SCSS/TSX/JSX/HTML
-├── tests/
-│   └── test_scripts.py                   # Automated unittest suite covering both scripts, template dogfooding, frontmatter & links
-└── .github/workflows/ci.yml              # GitHub Actions CI running tests and self-lint on push/PR
+│   ├── hig_checker.py                    # Zero-dep Python 3 WCAG contrast, 44pt tap-target, concentric-radius & batch checker
+│   ├── apple_lint.py                     # Zero-dep Python 3 static anti-slop & motion linter (CSS/SCSS/TSX/JSX/HTML)
+│   ├── swiftui_lint.py                   # Zero-dep Python 3 static HIG & SwiftUI linter (.swift)
+│   └── generate_tokens.py                # Zero-dep Python 3 brand accent token generator (CSS, Tailwind v4, SwiftUI, JSON)
+├── demo/
+│   └── index.html                        # Zero-dependency live interactive showcase (deployed to GitHub Pages)
+└── tests/
+    └── test_scripts.py                   # Automated unittest suite covering all CLIs, npx installer, dogfooding, frontmatter & links
 ```
 
-## Highlights
+---
 
-- **Apple Store Web & True Dark Mode:** Alternating `#ffffff` / `#f5f5f7` light bands, elevated dark-mode ladder (`#000000` → `#1c1c1e` → `#2c2c2e`), layered transparent `oklch` shadows, pure-neutral image outlines, concentric corners (`outer = inner + padding`), Apple micro-copy discipline, and frosted chrome with `prefers-reduced-transparency` / `prefers-contrast` fallbacks.
-- **Official Curves, WWDC Springs & Modern Transitions:** Verified `apple.com` cubic-bezier curves (`--ease-apple-out`, `decel`, `curtain`, `drawer`), critically damped springs (`bounce: 0` / `dampingFraction: 1`) across Web, SwiftUI, and Jetpack Compose, WWDC momentum projection & rubber-banding, progressive CSS scroll-driven reveals, View Transitions API, and haptic `.sensoryFeedback` mapping.
-- **Signature Component Blueprints + Before/After Cookbook:** Copy-paste recipes for sticky product sub-navs, horizontal snap shelves, pointer-captured draggable bottom sheets, quiet `+` feature modals, tactile switches, quantity steppers, color swatches, `.tabnav` segmented pills, hairline accordions, and 10 side-by-side anti-slop transformations.
-- **Native Apple HIG & Liquid Glass:** Concrete iOS 26/27 SwiftUI Liquid Glass (`GlassEffectContainer`, `.glassEffectID`), SF Symbols rendering & transitions, macOS `NavigationSplitView` + keyboard shortcuts, iOS Live Activities & privacy curtains, folding/resizable window adaptation, and `xcrun simctl` verification.
-- **Drop-In Starter Templates & Automated Linters:** Copy `templates/` directly into any project, validate contrast/targets/radii with `scripts/hig_checker.py`, and statically catch `transition: all`, `ease-in`, `scale(0)`, un-gated hover transforms, missing `prefers-reduced-motion`, `<div onClick>`, and stripped focus outlines with `scripts/apple_lint.py`.
+## Automated Verification & Generator Tools
 
-## Installation
-
-### Option 1: Skills CLI (`npx skills`)
+Every script uses Python 3 standard library only (zero `pip install` needed):
 
 ```bash
-npx skills add <owner>/apple-craft
-```
-
-### Option 2: Global agent directory (Antigravity, Claude Code, Codex, Gemini CLI)
-
-```bash
-# Shared / Codex / Gemini CLI
-git clone <repo-url> ~/.agents/skills/apple-craft
-
-# Claude Code
-git clone <repo-url> ~/.claude/skills/apple-craft
-
-# Antigravity
-git clone <repo-url> ~/.gemini/config/skills/apple-craft
-```
-
-### Option 3: Project-scoped (checked into a repo)
-
-```bash
-git clone <repo-url> .agents/skills/apple-craft
-```
-
-## Automated Tools Usage
-
-### `scripts/hig_checker.py`
-
-```bash
-# Check body text contrast (minimum 4.5:1)
+# 1. Contrast, tap targets, concentric radii & JSON scorecards
 python3 scripts/hig_checker.py contrast "#5A5A5F" "#F5F5F7"
-
-# Check large text or UI control boundary contrast (minimum 3.0:1)
 python3 scripts/hig_checker.py contrast "#86868B" "#FFFFFF" --large
-
-# Check touch target size (default 44x44; use --min 48 for Android or --min 40 for dense desktop)
 python3 scripts/hig_checker.py target 44 44
-
-# Compute or validate concentric border radius (outer = inner + padding)
-python3 scripts/hig_checker.py concentric 12 8
 python3 scripts/hig_checker.py concentric 12 8 --outer 20
-
-# Batch JSON scorecard (100 base score, -10 per violation)
 python3 scripts/hig_checker.py batch audit.json
+
+# 2. Static Web anti-slop & motion linter (table or JSON CI output)
+python3 scripts/apple_lint.py src/ --fail-on medium
+python3 scripts/apple_lint.py src/ --format json --fail-on high
+
+# 3. Static SwiftUI HIG linter
+python3 scripts/swiftui_lint.py ios/ --fail-on medium
+
+# 4. Pair your brand accent hex with WCAG-verified light & dark tokens
+python3 scripts/generate_tokens.py --accent "#047857" --format css --auto-fix
+python3 scripts/generate_tokens.py --accent "#047857" --format tailwind --auto-fix
+python3 scripts/generate_tokens.py --accent "#047857" --format swift --auto-fix
 ```
 
-### `scripts/apple_lint.py`
+Inline suppressions: `/* apple-lint-disable-next-line <rule> */` (CSS/JS) and `// swiftui-lint-disable-next-line <rule>` (Swift).
 
-```bash
-# Lint CSS/SCSS/TSX/JSX/HTML files (markdown table output)
-python3 scripts/apple_lint.py src/
+---
 
-# JSON output for CI pipelines
-python3 scripts/apple_lint.py src/ --format json --fail-on medium
-```
+## Contributing & Tests
 
-Suppress an intentional exception on the preceding line with `/* apple-lint-disable-next-line <rule-id> */` or `// apple-lint-disable-next-line <rule-id>`.
-
-## Running Tests Locally
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run the full verification suite locally:
 
 ```bash
 python3 -m unittest discover -s tests -v

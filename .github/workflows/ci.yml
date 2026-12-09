@@ -17,8 +17,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run script, metadata, and link tests
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run unit tests (Python scripts, npx CLI, metadata & links)
         run: python3 -m unittest discover -s tests -v
 
-      - name: Dogfood apple_lint on starter templates
-        run: python3 scripts/apple_lint.py templates/ --fail-on low
+      - name: Dogfood apple_lint on templates and demo
+        run: python3 scripts/apple_lint.py templates/ demo/ --fail-on low
+
+      - name: Dogfood swiftui_lint on SwiftUI template
+        run: python3 scripts/swiftui_lint.py templates/ --fail-on low

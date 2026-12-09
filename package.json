@@ -1,0 +1,40 @@
+{
+  "name": "apple-craft",
+  "version": "3.0.0",
+  "description": "Unified Apple-grade design and engineering agent skill, starter templates, and automated HIG/anti-slop linters for Web, iOS/macOS, and Android.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "apple-craft": "./bin/cli.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "agent-skills",
+    "apple-design",
+    "apple-hig",
+    "liquid-glass",
+    "swiftui",
+    "design-system",
+    "motion-design",
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity"
+  ],
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "bin/",
+    "references/",
+    "templates/",
+    "scripts/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mirkomilmukhtorov/apple-craft.git"
+  },
+  "homepage": "https://mirkomilmukhtorov.github.io/apple-craft/"
+}

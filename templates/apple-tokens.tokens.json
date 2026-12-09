@@ -1,0 +1,127 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "color": {
+    "light": {
+      "surface": {
+        "$value": "#ffffff",
+        "$type": "color",
+        "$description": "Primary light surface (cards, white alternating band)"
+      },
+      "band": {
+        "$value": "#f5f5f7",
+        "$type": "color",
+        "$description": "Apple Store neutral alternating section ground"
+      },
+      "control": {
+        "$value": "#f2f2f5",
+        "$type": "color",
+        "$description": "Resting search pill and quiet input background"
+      },
+      "tile": {
+        "$value": "#ececf0",
+        "$type": "color",
+        "$description": "Subtle hover fill for neutral chips and tiles"
+      },
+      "hairline": {
+        "$value": "#e8e8ec",
+        "$type": "color",
+        "$description": "1px structural divider between rows and groups"
+      },
+      "ink": {
+        "$value": "#1d1d1f",
+        "$type": "color",
+        "$description": "Primary light-mode text ink"
+      },
+      "muted": {
+        "$value": "#5a5a5f",
+        "$type": "color",
+        "$description": "Secondary text (>= 6.3:1 on #f5f5f7 and #ffffff)"
+      }
+    },
+    "dark": {
+      "ground": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "Recessed base dark canvas"
+      },
+      "surface": {
+        "$value": "#1c1c1e",
+        "$type": "color",
+        "$description": "Elevated dark primary surface (cards, inset groups)"
+      },
+      "elevated": {
+        "$value": "#2c2c2e",
+        "$type": "color",
+        "$description": "Secondary elevated dark surface (controls, sheets, popovers)"
+      },
+      "tile": {
+        "$value": "#3a3a3c",
+        "$type": "color",
+        "$description": "Dark hover fill for pills and controls"
+      },
+      "ink": {
+        "$value": "#f5f5f7",
+        "$type": "color",
+        "$description": "Primary dark-mode text"
+      },
+      "muted": {
+        "$value": "#a1a1a6",
+        "$type": "color",
+        "$description": "Secondary dark-mode text"
+      }
+    },
+    "brand": {
+      "action": {
+        "$value": "#0071e3",
+        "$type": "color",
+        "$description": "Replace per project: single primary action color (>= 4.5:1 with white)"
+      },
+      "actionHover": {
+        "$value": "#0066cc",
+        "$type": "color",
+        "$description": "Hover fill for primary action"
+      },
+      "actionDarkLink": {
+        "$value": "#2997ff",
+        "$type": "color",
+        "$description": "Inline link color optimized for dark elevated surfaces"
+      }
+    }
+  },
+  "radius": {
+    "control": { "$value": "8px", "$type": "dimension" },
+    "card": { "$value": "12px", "$type": "dimension" },
+    "panel": { "$value": "16px", "$type": "dimension" },
+    "productCard": { "$value": "20px", "$type": "dimension" },
+    "feature": { "$value": "24px", "$type": "dimension" },
+    "pill": { "$value": "999px", "$type": "dimension" }
+  },
+  "spacing": {
+    "xs": { "$value": "8px", "$type": "dimension" },
+    "sm": { "$value": "12px", "$type": "dimension" },
+    "md": { "$value": "16px", "$type": "dimension" },
+    "lg": { "$value": "24px", "$type": "dimension" },
+    "xl": { "$value": "32px", "$type": "dimension" }
+  },
+  "target": {
+    "iosMinimum": { "$value": "44px", "$type": "dimension" },
+    "androidMinimum": { "$value": "48px", "$type": "dimension" },
+    "denseDesktopMinimum": { "$value": "40px", "$type": "dimension" }
+  },
+  "motion": {
+    "curve": {
+      "appleOut": { "$value": [0.33, 1, 0.68, 1], "$type": "cubicBezier" },
+      "appleDecel": { "$value": [0, 0, 0.5, 1], "$type": "cubicBezier" },
+      "appleCurtain": { "$value": [0.4, 0, 0.6, 1], "$type": "cubicBezier" },
+      "appleDrawer": { "$value": [0.32, 0.72, 0, 1], "$type": "cubicBezier" },
+      "outStrong": { "$value": [0.23, 1, 0.32, 1], "$type": "cubicBezier" }
+    },
+    "duration": {
+      "press": { "$value": "150ms", "$type": "duration" },
+      "popover": { "$value": "180ms", "$type": "duration" },
+      "tabnav": { "$value": "320ms", "$type": "duration" },
+      "curtain": { "$value": "320ms", "$type": "duration" },
+      "reveal": { "$value": "440ms", "$type": "duration" }
+    }
+  }
+}

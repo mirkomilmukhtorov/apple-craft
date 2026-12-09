@@ -81,6 +81,22 @@ python3 scripts/apple_lint.py src/
 python3 scripts/apple_lint.py src/ --format json --fail-on medium
 ```
 
+### C. Static SwiftUI HIG Linter (`scripts/swiftui_lint.py`)
+Scans `.swift` files for `UIScreen.main`, deprecated `.foregroundColor()`, unlabeled icon-only `Button`s, fixed `.font(.system(size:))`, `.caption2`, implicit `.animation(...)` without `value:`, and undersized fixed frames:
+
+```bash
+python3 scripts/swiftui_lint.py ios/ --fail-on medium
+```
+
+### D. Brand Token Generator (`scripts/generate_tokens.py`)
+Validates any brand hex against WCAG AA (`>= 4.5:1` with white), derives hover/focus/dark-mode readable link shades, and exports CSS, Tailwind v4 `@theme`, SwiftUI `Color`, or JSON:
+
+```bash
+python3 scripts/generate_tokens.py --accent "#047857" --format css --auto-fix
+python3 scripts/generate_tokens.py --accent "#047857" --format tailwind --auto-fix
+python3 scripts/generate_tokens.py --accent "#047857" --format swift --auto-fix
+```
+
 ---
 
 ## 3. UI Code Review Output Format

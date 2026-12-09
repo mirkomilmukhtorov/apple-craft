@@ -35,6 +35,8 @@ SEVERITY_RANK = {"none": 0, "low": 1, "medium": 2, "high": 3}
 RE_TRANSITION_ALL_CSS = re.compile(r"\btransition(?:-property)?\s*:\s*all\b")
 RE_TRANSITION_ALL_TW = re.compile(r"(?<![-\w])transition-all(?![-\w])")
 RE_EASE_IN = re.compile(r"(?<![-\w])ease-in(?!-out)(?![-\w])")
+RE_CSS_MOTION_DECL = re.compile(r"\b(?:transition|animation)(?:-[a-z-]+)?\s*:")
+RE_CLASS_ATTR = re.compile(r"\bclass(?:Name)?\s*=\s*[\"'`{][^\"'`}]*(?<![-\w])ease-in(?!-out)(?![-\w])")
 RE_SCALE_ZERO_CSS = re.compile(r"\bscale\(\s*0\s*\)")
 RE_SCALE_ZERO_TW = re.compile(r"(?<![-\w])scale-0(?![-\w])")
 RE_DIV_ONCLICK = re.compile(r"<(?:div|span)\b[^>]*\bonClick\s*=", re.IGNORECASE)
@@ -189,8 +191,12 @@ def lint_file(path: Path) -> List[Finding]:
                     )
                 )
 
-        # 2. ease-in (sluggish UI entrance)
-        if RE_EASE_IN.search(stripped) and ("transition" in stripped or "ease" in stripped or "class" in stripped):
+        # 2. ease-in (sluggish UI entrance — match CSS motion declarations or class attributes only, never prose)
+        ease_in_hit = (
+            (RE_CSS_MOTION_DECL.search(stripped) and RE_EASE_IN.search(stripped))
+            or (ext in MARKUP_EXTENSIONS and RE_CLASS_ATTR.search(stripped))
+        )
+        if ease_in_hit:
             if not is_disabled(disabled, "no-ease-in-ui"):
                 findings.append(
                     Finding(

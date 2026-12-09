@@ -1,0 +1,10 @@
+{
+  "name": "apple-craft",
+  "version": "3.0.0",
+  "description": "Unified Apple-grade design and engineering skill, drop-in templates, and automated HIG/anti-slop linters for Web, iOS/macOS, and Android.",
+  "license": "MIT",
+  "repository": "https://github.com/mirkomilmukhtorov/apple-craft",
+  "skills": [
+    "."
+  ]
+}

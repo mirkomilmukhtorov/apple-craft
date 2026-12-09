@@ -4,9 +4,9 @@ description: >-
   Unified Apple-grade design and engineering skill for websites, web apps, and native iOS, macOS, and Android apps.
   Combines Apple WWDC fluid interfaces, official apple.com easing curves and critically damped springs, Apple Store web
   surface rhythm, Liquid Glass and Apple HIG (iOS 26/27 and folding displays), design-engineering micro-craft, anti-slop
-  rules, reusable component blueprints, starter templates, and automated contrast/lint verification. Use whenever
-  designing, building, redesigning, animating, polishing, or auditing any website, web app, design system, React/Next.js
-  UI, SwiftUI/iOS app, or cross-platform mobile interface unless another visual direction is specified.
+  rules, reusable component blueprints, starter templates, and automated contrast/CSS/SwiftUI lint & token verification.
+  Use whenever designing, building, redesigning, animating, polishing, or auditing any website, web app, design system,
+  React/Next.js UI, SwiftUI/iOS app, or cross-platform mobile interface unless another visual direction is specified.
 ---
 
 # Apple Craft — Unified Design & Engineering Skill
@@ -24,7 +24,7 @@ keeping **brand palette and voice separate** so every project keeps its own iden
    - **Read** (docs, guides, changelogs): `65–75ch` measure, clean typographic hierarchy, calm contrast.
    - **Experience** (showcases, portfolios): artifact leads from the first viewport; chrome recedes.
 2. **Lock the brand accent separately from the Apple neutral ground:**
-   - Adopt the Apple neutral architecture (`#ffffff` / `#f5f5f7` light bands; `#000000` → `#1c1c1e` → `#2c2c2e` dark elevation ladder; `#f2f2f5` controls; `#e8e8ec` hairlines; pure-neutral `oklch` shadows and image outlines), then pair it with **one primary brand action color** and optional ink/tint tokens.
+   - Adopt the Apple neutral architecture (`#ffffff` / `#f5f5f7` light bands; `#000000` → `#1c1c1e` → `#2c2c2e` dark elevation ladder; `#f2f2f5` controls; `#e8e8ec` hairlines; pure-neutral `oklch` shadows and image outlines), then pair it with **one primary brand action color** via `scripts/generate_tokens.py --accent "<hex>" --auto-fix`.
 3. **Load only the reference files or drop-in templates needed for the task** (progressive disclosure):
 
 | Need | File |
@@ -34,8 +34,8 @@ keeping **brand palette and voice separate** so every project keeps its own iden
 | Web component blueprints (sticky localnav, search pill, snap shelf, draggable bottom sheet, cards, bento, inset group, switch, stepper, swatches, tabnav, accordion, rolling number, chips) | [references/components-web.md](references/components-web.md) |
 | Side-by-side anti-slop transformations (10 Before → After diffs) | [references/before-after-cookbook.md](references/before-after-cookbook.md) |
 | Native HIG, Liquid Glass (`GlassEffectContainer`), SF Symbols, `.sensoryFeedback`, macOS shortcuts, Live Activities, folding displays, Compose parity | [references/native-apple-and-mobile.md](references/native-apple-and-mobile.md) |
-| Full audit checklist, `hig_checker.py` & `apple_lint.py` guides, review table, brand pairing, WWDC/HIG URLs | [references/audit-and-sources.md](references/audit-and-sources.md) |
-| Drop-in starter templates (CSS tokens, TS motion module, SwiftUI theme) | [templates/apple-tokens.css](templates/apple-tokens.css) · [templates/apple-motion.ts](templates/apple-motion.ts) · [templates/AppleTheme.swift](templates/AppleTheme.swift) |
+| Full audit checklist, CLI tool guides (`hig_checker`, `apple_lint`, `swiftui_lint`, `generate_tokens`), review table, brand pairing, WWDC/HIG URLs | [references/audit-and-sources.md](references/audit-and-sources.md) |
+| Drop-in starter templates (CSS, TS, SwiftUI, W3C DTCG JSON) | [templates/apple-tokens.css](templates/apple-tokens.css) · [templates/apple-motion.ts](templates/apple-motion.ts) · [templates/AppleTheme.swift](templates/AppleTheme.swift) · [templates/apple-tokens.tokens.json](templates/apple-tokens.tokens.json) |
 
 ---
 
@@ -73,7 +73,7 @@ Never ship any of these unless the brief explicitly overrides them:
 - `transition: all`, `ease-in` dropdowns, `scale(0)` entrances, `transform-origin: center` on anchored popovers (modals stay centered), un-gated `:hover` transforms on touch devices, or animating parent CSS variables on drag.
 - Unicode emoji standing in for icons, mismatched icon stroke weights, or straight quotes/triple dots (`...`) instead of `…`.
 - `<div onClick>` instead of `<button>` / `<a>`, stripped focus outlines without replacement, blocked paste, or unlabelled icon buttons.
-- On native iOS: custom web-like nav bars, disabled edge-swipe back, `UIScreen.main`, hardcoded non-Dynamic-Type font sizes, stacked Liquid Glass, or glass on scrolling list rows.
+- On native iOS: custom web-like nav bars, disabled edge-swipe back, `UIScreen.main`, deprecated `.foregroundColor()`, hardcoded non-Dynamic-Type font sizes, stacked Liquid Glass, or glass on scrolling list rows.
 
 ---
 
@@ -96,24 +96,30 @@ Never ship any of these unless the brief explicitly overrides them:
 
 ---
 
-## Automated Verification & Pre-Ship Workflow
+## Automated Verification & Token Tooling (`scripts/`)
 
 Run the bundled zero-dependency Python 3 tools (from this skill's directory):
 
 ```bash
-# Quantitative contrast, tap-target, concentric-radius, and batch scorecard checks
+# 1. Contrast, tap-target, concentric-radius, and batch scorecard checks
 python3 scripts/hig_checker.py contrast "#5A5A5F" "#F5F5F7"
 python3 scripts/hig_checker.py contrast "#86868B" "#FFFFFF" --large
 python3 scripts/hig_checker.py target 44 44
 python3 scripts/hig_checker.py concentric 12 8 --outer 20
 python3 scripts/hig_checker.py batch audit.json
 
-# Static anti-slop & motion lint across CSS/SCSS/TSX/JSX/HTML
+# 2. Static anti-slop & motion lint across CSS/SCSS/TSX/JSX/HTML
 python3 scripts/apple_lint.py src/ --fail-on medium
+
+# 3. Static HIG & modern SwiftUI lint across .swift files
+python3 scripts/swiftui_lint.py ios/ --fail-on medium
+
+# 4. Generate WCAG-verified CSS, Tailwind v4, SwiftUI, or JSON brand tokens
+python3 scripts/generate_tokens.py --accent "#047857" --format css --auto-fix
 ```
 
 Before claiming a UI change is polished:
-1. Run `apple_lint.py` on touched web files and `hig_checker.py` on any new color pairs, hit targets, or nested radii.
+1. Run `apple_lint.py` (web) or `swiftui_lint.py` (iOS/macOS) and `hig_checker.py` on any new color pairs, hit targets, or nested radii.
 2. Inspect rendered states at real breakpoints (web: `375px` / `390px`, `768px`, `1024px`, `1440px`; iOS: Simulator Light + Dark + Large Dynamic Type via `xcrun simctl`).
 3. Replay motion at **10% speed** in DevTools / slow animations to verify origin, easing, opacity/color sync, and interruptibility.
 4. Walk hover, `:focus-visible`, `:active`, loading, empty, error, reduced-motion, and reduced-transparency states.
