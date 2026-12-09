@@ -4,17 +4,17 @@ description: >-
   Unified Apple-grade design and engineering skill for websites, web apps, and native iOS, macOS, and Android apps.
   Combines Apple WWDC fluid interfaces, official apple.com easing curves and critically damped springs, Apple Store web
   surface rhythm, Liquid Glass and Apple HIG (iOS 26/27 and folding displays), design-engineering micro-craft, anti-slop
-  rules, and reusable component blueprints. Use whenever designing, building, redesigning, animating, polishing, or
-  auditing any website, web app, design system, React/Next.js UI, SwiftUI/iOS app, or cross-platform mobile interface
-  unless another visual direction is specified.
+  rules, reusable component blueprints, starter templates, and automated contrast/lint verification. Use whenever
+  designing, building, redesigning, animating, polishing, or auditing any website, web app, design system, React/Next.js
+  UI, SwiftUI/iOS app, or cross-platform mobile interface unless another visual direction is specified.
 ---
 
 # Apple Craft — Unified Design & Engineering Skill
 
 Build software that feels calm, physical, intentional, and unmistakably Apple-grade across Web, iOS/macOS, and Android.
 This skill unifies Apple WWDC design principles, official `apple.com` motion curves and surface grammar, Liquid Glass / HIG,
-design-engineering micro-craft, and reusable component patterns—while keeping **brand palette and voice separate** so every
-project keeps its own identity on top of an Apple-caliber structural foundation.
+design-engineering micro-craft, reusable component blueprints, drop-in starter templates, and automated compliance tooling—while
+keeping **brand palette and voice separate** so every project keeps its own identity on top of an Apple-caliber foundation.
 
 ## Before Writing UI Code
 
@@ -24,16 +24,18 @@ project keeps its own identity on top of an Apple-caliber structural foundation.
    - **Read** (docs, guides, changelogs): `65–75ch` measure, clean typographic hierarchy, calm contrast.
    - **Experience** (showcases, portfolios): artifact leads from the first viewport; chrome recedes.
 2. **Lock the brand accent separately from the Apple neutral ground:**
-   - Adopt the Apple neutral architecture (`#ffffff` / `#f5f5f7` light bands, `#f2f2f5` controls, `#e8e8ec` hairlines, pure-black/white `oklch` shadows and image outlines), then pair it with **one primary brand action color** and optional ink/tint tokens.
-3. **Load only the reference files needed for the task** (progressive disclosure):
+   - Adopt the Apple neutral architecture (`#ffffff` / `#f5f5f7` light bands; `#000000` → `#1c1c1e` → `#2c2c2e` dark elevation ladder; `#f2f2f5` controls; `#e8e8ec` hairlines; pure-neutral `oklch` shadows and image outlines), then pair it with **one primary brand action color** and optional ink/tint tokens.
+3. **Load only the reference files or drop-in templates needed for the task** (progressive disclosure):
 
-| Need | Reference File |
+| Need | File |
 | --- | --- |
-| Web palette, bands, shadows, typography, radii, icons, dark mode, a11y chrome | [references/web-apple-store.md](references/web-apple-store.md) |
-| Official `apple.com` curves, WWDC springs (Web + SwiftUI + Compose), gesture physics, timing rules | [references/motion-physics.md](references/motion-physics.md) |
-| Ready-to-use CSS & React/Tailwind Apple components (search pill, cards, bento, inset group, tabs, accordion, rolling number, chips, scroll reveal) | [references/components-web.md](references/components-web.md) |
-| Native iOS/macOS/visionOS/watchOS HIG, Liquid Glass, SwiftUI (iOS 26/27 & folding displays), Compose parity, Simulator QA | [references/native-apple-and-mobile.md](references/native-apple-and-mobile.md) |
-| Full audit checklist, review table format, `hig_checker.py`, WWDC/HIG/inspiration URLs, brand-pairing guide | [references/audit-and-sources.md](references/audit-and-sources.md) |
+| Web palette, bands, dark elevation ladder, shadows, typography, micro-copy, icons | [references/web-apple-store.md](references/web-apple-store.md) |
+| Official `apple.com` curves, WWDC springs (Web + SwiftUI + Compose), scroll/view transitions, haptics, gesture math | [references/motion-physics.md](references/motion-physics.md) |
+| Web component blueprints (sticky localnav, search pill, snap shelf, draggable bottom sheet, cards, bento, inset group, switch, stepper, swatches, tabnav, accordion, rolling number, chips) | [references/components-web.md](references/components-web.md) |
+| Side-by-side anti-slop transformations (10 Before → After diffs) | [references/before-after-cookbook.md](references/before-after-cookbook.md) |
+| Native HIG, Liquid Glass (`GlassEffectContainer`), SF Symbols, `.sensoryFeedback`, macOS shortcuts, Live Activities, folding displays, Compose parity | [references/native-apple-and-mobile.md](references/native-apple-and-mobile.md) |
+| Full audit checklist, `hig_checker.py` & `apple_lint.py` guides, review table, brand pairing, WWDC/HIG URLs | [references/audit-and-sources.md](references/audit-and-sources.md) |
+| Drop-in starter templates (CSS tokens, TS motion module, SwiftUI theme) | [templates/apple-tokens.css](templates/apple-tokens.css) · [templates/apple-motion.ts](templates/apple-motion.ts) · [templates/AppleTheme.swift](templates/AppleTheme.swift) |
 
 ---
 
@@ -42,9 +44,9 @@ project keeps its own identity on top of an Apple-caliber structural foundation.
 Rooted in Apple's *Principles of Great Design* (WWDC 2026), *Designing Fluid Interfaces* (WWDC 2018), *The Details of UI Typography* (WWDC 2020), and modern design engineering:
 
 1. **Structure before chrome:** Group content with hairlines, spacing, and typography—not boxes inside boxes. Reserve bordered/elevated panels for functional units (buy box, checkout, settings group, dialog).
-2. **Declare elevation once:** Resting cards use subtle layered transparent `oklch` shadows (light mode) or a single crisp translucent white ring (dark mode); dividers use `1px` borders. Floating chrome (menus, sheets, toasts, sticky bars) earns elevated float shadows and frosted blur.
-3. **One action color, honest copy:** One primary action color carries commits; never convey state by color alone. Use **sentence case** throughout. Never fabricate ratings, testimonials, customer counts, delivery promises, or placeholder fluff.
-4. **Concentric geometry & optical balance:** Nested corners obey `outerRadius = innerRadius + padding` (up to ~24px padding). Align icons optically (`icon-side padding = text-side - 2px`; shift play triangles `+2px`). Add pure neutral image outlines (`oklch(0 0 0 / 0.1)` light, `oklch(1 0 0 / 0.1)` dark—never tinted slate/zinc).
+2. **Declare elevation once:** Resting cards use subtle layered transparent `oklch` shadows (light mode) or a single crisp translucent white ring on the `#000000` → `#1c1c1e` → `#2c2c2e` ladder (dark mode); dividers use `1px` borders. Floating chrome (menus, sheets, toasts, sticky bars) earns float shadows and frosted blur.
+3. **One action color, calm honest copy:** One primary action color carries commits; never convey state by color alone. Use **sentence case** throughout, concrete numbers over buzzwords, and verb + object buttons. Never fabricate ratings, testimonials, customer counts, or promises.
+4. **Concentric geometry & optical balance:** Nested corners obey `outerRadius = innerRadius + padding` (for `padding <= 24px`). Align icons optically (`icon-side padding = text-side - 2px`; shift play triangles `+2px`). Add pure neutral image outlines (`oklch(0 0 0 / 0.09)` light, `oklch(1 0 0 / 0.10)` dark—never tinted slate/zinc).
 5. **Kill latency & stay interruptible:** Respond on pointer-down (`scale(0.96–0.97)` on press), never wait for release. Never lock out input during transitions. Use critically damped springs (`bounce: 0` / `dampingFraction: 1`) by default; add slight bounce (`~0.2` / `dampingFraction: 0.78–0.8`) **only** when a user gesture carried physical momentum.
 6. **Official Apple curves & timing discipline:**
    - Default UI ease-out: `cubic-bezier(0.33, 1, 0.68, 1)` (`--ease-apple-out`).
@@ -71,7 +73,7 @@ Never ship any of these unless the brief explicitly overrides them:
 - `transition: all`, `ease-in` dropdowns, `scale(0)` entrances, `transform-origin: center` on anchored popovers (modals stay centered), un-gated `:hover` transforms on touch devices, or animating parent CSS variables on drag.
 - Unicode emoji standing in for icons, mismatched icon stroke weights, or straight quotes/triple dots (`...`) instead of `…`.
 - `<div onClick>` instead of `<button>` / `<a>`, stripped focus outlines without replacement, blocked paste, or unlabelled icon buttons.
-- On native iOS: custom web-like nav bars, disabled edge-swipe back, `UIScreen.main`, hardcoded non-Dynamic-Type font sizes, or raw hex where semantic/adaptive roles belong.
+- On native iOS: custom web-like nav bars, disabled edge-swipe back, `UIScreen.main`, hardcoded non-Dynamic-Type font sizes, stacked Liquid Glass, or glass on scrolling list rows.
 
 ---
 
@@ -79,8 +81,9 @@ Never ship any of these unless the brief explicitly overrides them:
 
 | Domain | Default Value / Rule |
 | --- | --- |
-| Alternating web grounds | `#ffffff` (`--apple-white`) and `#f5f5f7` (`--apple-band`) |
-| Subtle web controls / hairlines | `#f2f2f5` (`--apple-control`), `#e8e8ec` (`--apple-hair`), `#ececf0` (`--apple-tile`) |
+| Light alternating grounds | `#ffffff` (`--apple-white`) and `#f5f5f7` (`--apple-band`) |
+| Dark elevation ladder | `#000000` (ground) → `#1c1c1e` (surface) → `#2c2c2e` (elevated) → `#3a3a3c` (hover) |
+| Subtle light controls / hairlines | `#f2f2f5` (`--apple-control`), `#e8e8ec` (`--apple-hair`), `#ececf0` (`--apple-tile`) |
 | Web primary ease / drawer / curtain | `cubic-bezier(0.33, 1, 0.68, 1)` / `(0.32, 0.72, 0, 1)` / `(0.4, 0, 0.6, 1)` |
 | Web WWDC springs (`motion/react`) | `{ type: "spring", duration: 0.22–0.34, bounce: 0 }` (flicks: `bounce: 0.2`) |
 | SwiftUI springs | `.spring(response: 0.22–0.38, dampingFraction: 1)` (momentum: `0.42 / 0.78`) |
@@ -88,24 +91,30 @@ Never ship any of these unless the brief explicitly overrides them:
 | Press tactile feedback | `scale(0.96)` (range `0.96–0.97`, never `< 0.95`) over `150ms` ease-out |
 | Contextual icon swap | `scale: 0.25 → 1`, `opacity: 0 → 1`, `blur(4px) → blur(0)`, spring `0.3s / bounce: 0` |
 | Scroll reveal travel | `12px` desktop / `7–8px` phone, `0.985` media scale, `once`, SSR-visible default |
-| Image edge outline | `1px solid oklch(0 0 0 / 0.08–0.10)` light; `oklch(1 0 0 / 0.10)` dark (`outline-offset: -1px`) |
+| Image edge outline | `1px solid oklch(0 0 0 / 0.09)` light; `oklch(1 0 0 / 0.10)` dark (`outline-offset: -1px`) |
 | Minimum tap target / contrast | `44×44px` (`44×44pt` iOS, `48dp` Android) / `4.5:1` body (`3:1` large) |
 
 ---
 
-## Quantitative Checker & Verification
+## Automated Verification & Pre-Ship Workflow
 
-Run the bundled stdlib-only compliance tool (from this skill's directory) whenever checking contrast ratios or tap targets:
+Run the bundled zero-dependency Python 3 tools (from this skill's directory):
 
 ```bash
+# Quantitative contrast, tap-target, concentric-radius, and batch scorecard checks
 python3 scripts/hig_checker.py contrast "#5A5A5F" "#F5F5F7"
 python3 scripts/hig_checker.py contrast "#86868B" "#FFFFFF" --large
 python3 scripts/hig_checker.py target 44 44
+python3 scripts/hig_checker.py concentric 12 8 --outer 20
 python3 scripts/hig_checker.py batch audit.json
+
+# Static anti-slop & motion lint across CSS/SCSS/TSX/JSX/HTML
+python3 scripts/apple_lint.py src/ --fail-on medium
 ```
 
 Before claiming a UI change is polished:
-1. Check rendered states at real breakpoints (web: `375px` / `390px`, `768px`, `1024px`, `1440px`; iOS: Simulator Light + Dark + Large Dynamic Type via `xcrun simctl`).
-2. Replay motion at **10% speed** in DevTools / slow animations to verify origin, easing, opacity/color sync, and interruptibility.
-3. Walk hover, `:focus-visible`, `:active`, loading, empty, error, reduced-motion, and reduced-transparency states.
-4. When doing a formal UI review, output findings in the structured `| Severity | Location | Before | After | Why |` table documented in [references/audit-and-sources.md](references/audit-and-sources.md).
+1. Run `apple_lint.py` on touched web files and `hig_checker.py` on any new color pairs, hit targets, or nested radii.
+2. Inspect rendered states at real breakpoints (web: `375px` / `390px`, `768px`, `1024px`, `1440px`; iOS: Simulator Light + Dark + Large Dynamic Type via `xcrun simctl`).
+3. Replay motion at **10% speed** in DevTools / slow animations to verify origin, easing, opacity/color sync, and interruptibility.
+4. Walk hover, `:focus-visible`, `:active`, loading, empty, error, reduced-motion, and reduced-transparency states.
+5. For formal UI reviews, report findings in the structured `| Severity | Location | Before | After | Why |` table documented in [references/audit-and-sources.md](references/audit-and-sources.md).

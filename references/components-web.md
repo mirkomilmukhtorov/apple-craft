@@ -4,7 +4,33 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
 
 ---
 
-## 1. Apple Store Surfaces & Structural CSS
+## 1. Apple Store Surfaces, Sticky Sub-Nav & Structural CSS
+
+### Sticky Product Sub-Nav (`ac-localnav` pattern)
+Locks cleanly at `52px` height with product title on the left, links + single pill CTA on the right, and a hairline that appears only once the page scrolls:
+
+```css
+.apple-localnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 52px;
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition: border-color 180ms var(--ease-apple-out), background-color 180ms var(--ease-apple-out);
+}
+.apple-localnav[data-scrolled="true"] {
+  border-bottom-color: oklch(0 0 0 / 0.08);
+}
+:root[data-theme="dark"] .apple-localnav {
+  background: rgb(28 28 30 / 0.76);
+}
+:root[data-theme="dark"] .apple-localnav[data-scrolled="true"] {
+  border-bottom-color: oklch(1 0 0 / 0.12);
+}
+```
 
 ### Unified Search Pill (with `forced-colors` support)
 ```css
@@ -32,7 +58,6 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
 
 ### Hardware Product Card, Two-Up Bento & iOS Grouped Inset Panel
 ```css
-/* Product card: layered transparent shadow instead of flat border */
 .apple-product-card {
   background: var(--apple-white);
   border-radius: 1.25rem;
@@ -40,19 +65,15 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
   transition: box-shadow 180ms var(--ease-apple-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .apple-product-card:hover {
-    box-shadow: var(--shadow-apple-card-hover);
-  }
+  .apple-product-card:hover { box-shadow: var(--shadow-apple-card-hover); }
 }
 
-/* Two-up architectural editorial bento card */
 .apple-bento-card {
   background: var(--apple-band);
   border-radius: 1.5rem;
   overflow: hidden;
 }
 
-/* iOS / Apple Account grouped inset settings panel */
 .apple-inset-group {
   background: var(--apple-white);
   border-radius: 1.125rem;
@@ -60,7 +81,6 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
   overflow: hidden;
 }
 
-/* Subtle photo link lift + inner image zoom (hover-capable pointers only) */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .storefront-photo-link { transition: transform 230ms var(--ease-apple-out); }
   .storefront-photo-link img { transition: transform 400ms var(--ease-apple-out); }
@@ -68,7 +88,6 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
   .storefront-photo-link:hover img { transform: scale(1.025); }
 }
 
-/* Showcase inline link: arrow travels 3px on hover, clean underline offset */
 .showcase-link { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 .showcase-link:hover { text-decoration-line: underline; text-decoration-color: currentColor; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -93,15 +112,9 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .search-panel[open] {
-    animation: apple-curtain-drop 320ms var(--ease-apple-curtain) both;
-  }
-  .search-panel[open]::backdrop {
-    animation: apple-curtain-backdrop 320ms var(--ease-apple-curtain) 40ms both;
-  }
-  .search-panel[open] .search-curtain-input {
-    animation: apple-curtain-item-in 240ms var(--ease-apple-curtain) 90ms both;
-  }
+  .search-panel[open] { animation: apple-curtain-drop 320ms var(--ease-apple-curtain) both; }
+  .search-panel[open]::backdrop { animation: apple-curtain-backdrop 320ms var(--ease-apple-curtain) 40ms both; }
+  .search-panel[open] .search-curtain-input { animation: apple-curtain-item-in 240ms var(--ease-apple-curtain) 90ms both; }
   .search-panel[open] .search-curtain-item {
     animation: apple-curtain-item-in 240ms var(--ease-apple-curtain) calc(120ms + var(--stagger, 0) * 28ms) both;
   }
@@ -110,31 +123,231 @@ Brand-agnostic, production-ready CSS and React/Tailwind patterns for Apple-grade
 
 ---
 
-## 2. Apple `.tabnav` Segmented Pill Tabs (React + Motion)
+## 2. Apple Store Horizontal Snap Shelf (Bleed-Aligned Rail)
 
-Features: frosted `#e8e8ed` platter, sliding active indicator (`320ms` `cubic-bezier(0.33, 1, 0.68, 1)`), roving `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard nav, tactile `active:scale-[0.97]`, full reduced-motion instant fallback.
+Signature `"The latest."` horizontal card shelf: aligns the first card flush with the page container while letting cards scroll cleanly to the viewport edge, hides scrollbars, and shows hover-gated frosted `<` / `>` paddles only when scrollable.
+
+```css
+.apple-shelf {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, 340px);
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(20px, calc((100vw - 1200px) / 2));
+  padding-inline: max(20px, calc((100vw - 1200px) / 2));
+  padding-block: 8px 20px; /* space for card shadow */
+  scrollbar-width: none;
+}
+.apple-shelf::-webkit-scrollbar { display: none; }
+.apple-shelf > * { scroll-snap-align: start; }
+
+/* Frosted circular navigation paddles (desktop pointer only) */
+.apple-shelf-paddle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(232 232 237 / 0.78);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-apple-card);
+  transition: opacity 180ms var(--ease-apple-out), transform 150ms var(--ease-apple-out);
+}
+.apple-shelf-paddle:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .apple-shelf-paddle { display: grid; place-items: center; }
+}
+```
+
+---
+
+## 3. Feature Card + Quiet `+` Detail Modal (Apple Product Showcase)
+
+Instead of cramming 120 words onto a marketing card, show **one visual + short headline** and place a `44×44px` circular `+` trigger in the bottom-right corner that opens a crisp centered sheet (or bottom sheet on mobile) with the full story:
+
+- Resting card: clean photography/diagram, headline (`text-wrap: balance`), `button[aria-label="More about <feature>"]` (`min-w-11 min-h-11 rounded-full`) in the bottom-right corner with `active:scale-[0.96]`.
+- Modal: native `<dialog>` or accessible modal with `overscroll-behavior: contain`, centered `scale(0.95) → 1` + opacity (`240ms var(--ease-apple-out)`), Escape dismissal, and focus restoration back to the `+` button on close.
+
+---
+
+## 4. Draggable iOS-Style Bottom Sheet (Pointer Capture + Momentum + Rubber-Banding)
+
+Combines WWDC 2018 1:1 tracking, `projectMomentum()`, `rubberband()`, and subtle background scale (`scale(0.97)` on the page root while open):
+
+```tsx
+'use client';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { projectMomentum, rubberband } from '../templates/apple-motion';
+
+export function DraggableBottomSheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef({ active: false, startY: 0, lastY: 0, lastTime: 0, velocity: 0, offset: 0 });
+  const [dragging, setDragging] = useState(false);
+
+  if (!open) return null;
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current.active) return; // multi-touch guard
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { active: true, startY: e.clientY, lastY: e.clientY, lastTime: performance.now(), velocity: 0, offset: 0 };
+    setDragging(true);
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current.active || !sheetRef.current) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.current.lastTime);
+    drag.current.velocity = ((e.clientY - drag.current.lastY) / dt) * 1000; // px/s
+    drag.current.lastY = e.clientY;
+    drag.current.lastTime = now;
+
+    const rawDelta = e.clientY - drag.current.startY;
+    const height = sheetRef.current.offsetHeight || 400;
+    // Direct 1:1 downward; progressive rubber-banding upward past top stop
+    const offset = rawDelta >= 0 ? rawDelta : rubberband(rawDelta, height, 0.35);
+    drag.current.offset = offset;
+    // Update transform directly on element — never mutate an inherited CSS variable
+    sheetRef.current.style.transform = `translateY(${offset}px)`;
+  };
+
+  const onPointerUp = () => {
+    if (!drag.current.active || !sheetRef.current) return;
+    const { offset, velocity } = drag.current;
+    const height = sheetRef.current.offsetHeight || 400;
+    drag.current.active = false;
+    setDragging(false);
+
+    const projected = offset + projectMomentum(velocity, 0.99);
+    const shouldDismiss = projected > height * 0.38 || velocity > 110;
+    if (shouldDismiss) {
+      onClose();
+    } else {
+      sheetRef.current.style.transform = 'translateY(0px)';
+    }
+  };
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex items-end justify-center">
+      <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 bg-black/35" />
+      <div
+        ref={sheetRef}
+        className={`relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--apple-white)] p-6 shadow-[var(--shadow-apple-float)] ${
+          dragging ? '' : 'transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]'
+        }`}
+      >
+        <div
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          className="mx-auto -mt-2 mb-4 flex h-8 w-full cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+        >
+          <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20" />
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## 5. iOS Tactile Switch & Quantity Stepper
+
+### Tactile Switch (with press knob stretch)
+```css
+.apple-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  background: oklch(0 0 0 / 0.14);
+  transition: background-color 200ms var(--ease-apple-out);
+  cursor: pointer;
+}
+.apple-switch[aria-checked="true"] { background: var(--brand-action); }
+.apple-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px oklch(0 0 0 / 0.18), 0 0 0 0.5px oklch(0 0 0 / 0.06);
+  transition: transform 220ms var(--ease-apple-out), width 140ms var(--ease-apple-out);
+}
+.apple-switch:active::after { width: 32px; } /* subtle Apple UISwitch thumb stretch */
+.apple-switch[aria-checked="true"]::after { transform: translateX(20px); }
+.apple-switch[aria-checked="true"]:active::after { transform: translateX(15px); }
+```
+
+### Quantity Stepper Contract
+- Outer container: `inline-flex items-center rounded-lg bg-[var(--apple-white)] p-1` with `1px` essential boundary (`>= 3:1` contrast).
+- `-` and `+` buttons: **`44×44px` hit areas** (even if the painted glyph is `16px`), `active:scale-[0.96]`.
+- At minimum (`1`) when line removal is allowed: cross-fade minus icon → trash icon (`scale 0.25 → 1`, `blur 4px → 0`, `bounce: 0`) and update `aria-label="Remove item"`.
+- Numeric readout: `tabular-nums` (optionally wrapped in `RollingNumber`).
+
+---
+
+## 6. Swatch Selector & Sticky Spec Comparison Matrix
+
+### Color Swatch Dots (Double-Ring Selection)
+```css
+.apple-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.22); /* realistic recessed finish */
+  cursor: pointer;
+}
+/* 44x44px hit target without inflating visual dot */
+.apple-swatch::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.apple-swatch[aria-checked="true"] {
+  outline: 2px solid var(--brand-action);
+  outline-offset: 3px;
+}
+```
+
+### Spec Comparison Grid
+- Sticky product header row (`position: sticky; top: 52px; background: var(--apple-white)`), clean `1px solid var(--apple-hair)` horizontal dividers only (zero vertical cell borders, zero zebra striping), `tabular-nums` on every spec figure, and mobile 2-column selector dropdowns instead of cramping 4 columns into `375px`.
+
+---
+
+## 7. Apple `.tabnav` Segmented Pill Tabs (React + Motion)
+
+Frosted `#e8e8ed` platter, sliding indicator (`320ms` `cubic-bezier(0.33, 1, 0.68, 1)`), roving `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard nav, `active:scale-[0.97]`, reduced-motion instant fallback.
 
 ```tsx
 'use client';
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { m, useReducedMotion } from 'motion/react'; // or 'framer-motion'
+import { m, useReducedMotion } from 'motion/react';
 
 const TABNAV_TRANSITION = { type: 'tween' as const, duration: 0.32, ease: [0.33, 1, 0.68, 1] as const };
 
-export interface SegmentedTabItem<T extends string = string> {
-  id: T;
-  label: string;
-  icon?: ReactNode;
-}
-
 export function SegmentedPillTabs<T extends string>({
-  items,
-  value,
-  onChange,
-  ariaLabel,
-  layoutGroupId,
+  items, value, onChange, ariaLabel, layoutGroupId,
 }: {
-  items: readonly SegmentedTabItem<T>[];
+  items: readonly { id: T; label: string; icon?: ReactNode }[];
   value: T;
   onChange: (next: T) => void;
   ariaLabel: string;
@@ -199,18 +412,16 @@ export function SegmentedPillTabs<T extends string>({
 
 ---
 
-## 3. Hairline Disclosure Accordion (Zero-JS-Height, `inert` Collapsed Panel)
+## 8. Hairline Disclosure Accordion, Rolling Number & Selectable Chip
 
-Uses GPU-friendly `grid-template-rows` + opacity, rotating `+` glyph (`45deg` → `×`), semantic `role="region"`, and `inert` so collapsed links/controls cannot trap keyboard focus.
-
+### Hairline Disclosure Accordion (`grid-rows` + `inert`)
 ```tsx
 'use client';
 import { useId, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 export function DisclosureAccordion({
-  items,
-  defaultOpenIndex = 0,
+  items, defaultOpenIndex = 0,
 }: {
   items: readonly { question: string; answer: string }[];
   defaultOpenIndex?: number | null;
@@ -269,12 +480,7 @@ export function DisclosureAccordion({
 }
 ```
 
----
-
-## 4. Per-Digit Rolling Number / Currency Odometer (`tabular-nums`)
-
-Keeps separators/currency units rock-steady, rolls digits directionally (ones place lands first), provides an accessible `.sr-only` string, and renders static text under reduced motion.
-
+### Per-Digit Rolling Number (`tabular-nums`)
 ```tsx
 'use client';
 import { useState } from 'react';
@@ -283,33 +489,24 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 const DIGIT_SPRING = { type: 'spring' as const, duration: 0.28, bounce: 0 };
 
 export function RollingNumber({ formatted, numeric, className = '' }: {
-  formatted: string;
-  numeric?: number;
-  className?: string;
+  formatted: string; numeric?: number; className?: string;
 }) {
   const reducedMotion = useReducedMotion();
   const parsed = numeric ?? Number(formatted.replace(/[^\d.-]/g, ''));
   const [tracked, setTracked] = useState({ value: parsed, direction: 1 });
-
   if (!Object.is(tracked.value, parsed)) {
     setTracked({ value: parsed, direction: parsed >= tracked.value ? 1 : -1 });
   }
-
-  if (reducedMotion) {
-    return <span className={`tabular-nums ${className}`}>{formatted}</span>;
-  }
+  if (reducedMotion) return <span className={`tabular-nums ${className}`}>{formatted}</span>;
 
   const chars = Array.from(formatted);
   const lastIdx = chars.length - 1;
-
   return (
     <span className={`inline-flex items-baseline tabular-nums ${className}`}>
       <span className="sr-only">{formatted}</span>
       <span aria-hidden="true" className="inline-flex items-baseline">
         {chars.map((char, i) => {
-          if (char < '0' || char > '9') {
-            return <span key={`sep-${i}`} className="whitespace-pre">{char}</span>;
-          }
+          if (char < '0' || char > '9') return <span key={`sep-${i}`} className="whitespace-pre">{char}</span>;
           const delay = Math.min(0.06, (lastIdx - i) * 0.012);
           return (
             <span key={`slot-${chars.length - i}`} className="relative inline-flex overflow-hidden align-bottom">
@@ -322,9 +519,7 @@ export function RollingNumber({ formatted, numeric, className = '' }: {
                     center: { y: '0%', opacity: 1 },
                     exit: (d: number) => ({ y: `${d * -70}%`, opacity: 0 }),
                   }}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
+                  initial="enter" animate="center" exit="exit"
                   transition={{ ...DIGIT_SPRING, delay }}
                   className="inline-block"
                 >
@@ -340,10 +535,7 @@ export function RollingNumber({ formatted, numeric, className = '' }: {
 }
 ```
 
----
-
-## 5. Selectable Filter Chip (`44px` Touch Target + Spring Checkmark)
-
+### Selectable Filter Chip (`44px` Touch Target)
 ```tsx
 'use client';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
@@ -357,10 +549,7 @@ export function SelectableChip({
   const reducedMotion = useReducedMotion();
   return (
     <m.button
-      type="button"
-      aria-pressed={selected}
-      disabled={disabled}
-      onClick={onClick}
+      type="button" aria-pressed={selected} disabled={disabled} onClick={onClick}
       whileTap={reducedMotion || disabled ? undefined : { scale: 0.96 }}
       transition={{ type: 'spring', duration: 0.22, bounce: 0 }}
       className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-55 ${
@@ -391,16 +580,7 @@ export function SelectableChip({
 
 ---
 
-## 6. Hydration-Safe Scroll Reveal Contract (`MotionReveal` Pattern)
+## 9. Hydration-Safe Scroll Reveal & Zero-CLS Action Button
 
-Never let SSR content flash invisible or get stranded at `opacity: 0` after fast scrolling or anchor jumps:
-1. **Visible by default on SSR:** Initial render outputs full `opacity: 1`. Only after hydration + motion features load + `IntersectionObserver` confirms an element is still below the viewport does it enter a `hidden` phase (`y: 12px` desktop / `7px` phone, or `scale: 0.985` for media).
-2. **Never nest reveals** (`[data-motion-reveal] [data-motion-reveal]` must be zero), and never wrap sticky headers, nav bars, or footers.
-3. **Passive scroll-settle sweep:** Attach one shared passive `scroll` + `scrollend` fallback sweep (120ms debounce) that checks `getBoundingClientRect()` on any still-hidden reveal so fast flings or heavy map/WebGL frames can never leave a section stuck invisible.
-4. **Once-only & reduced-motion bypass:** Disconnect observer immediately after reveal; skip straight to resting state when `prefers-reduced-motion: reduce`.
-
----
-
-## 7. Server-Confirmed Action Button (Zero Layout Shift)
-
-Keep `idle`, `loading`, and `confirmed` labels stacked inside the **same CSS grid cell** (`grid-area: 1 / 1`) so the button reserves the width/height of the widest state and never jumps horizontally when clicked. Crossfade via `opacity` + `transform` (`180–240ms`), announce only the active label to screen readers, and expire confirmation receipts in state so scrolling never replays old confirmations.
+- **Hydration-Safe `MotionReveal`:** Render SSR HTML at full `opacity: 1`. Only after hydration + `IntersectionObserver` confirms an element sits below the viewport does it hide (`y: 12px` desktop / `7px` phone, `0.985` media scale). Never nest reveals, never wrap sticky chrome/footers, attach one shared passive `scroll` + `scrollend` fallback sweep so fast flings never strand a section at `opacity: 0`, and bypass under reduced motion.
+- **Zero-CLS Server-Confirmed Button:** Stack `idle`, `loading`, and `confirmed` labels in the same CSS grid cell (`grid-area: 1 / 1`) so width and height stay locked across states. Crossfade via `opacity`/`transform` (`180–240ms`), expose only the active label to assistive tech, and expire confirmations in state so scrolling never replays stale receipts.

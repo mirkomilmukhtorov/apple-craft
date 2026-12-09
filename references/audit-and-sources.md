@@ -1,4 +1,4 @@
-# Audit Checklist, Review Format, Brand Pairing & Reference Sources
+# Audit Checklist, Automated Tools, Review Format & Reference Sources
 
 ---
 
@@ -13,18 +13,17 @@
 - [ ] Async updates (toasts, inline form errors) use `aria-live="polite"`; collapsed accordions use `inert`.
 - [ ] State is never conveyed by color alone (pair with icon, dot, label, or checked glyph).
 
-### Surfaces, Geometry & Typography
-- [ ] Alternating surface rhythm (`#ffffff` / `#f5f5f7` or dark equivalents); zero nested cards, zero decorative glass over photos, zero uppercase eyebrow kickers.
-- [ ] Nested rounded corners obey `outerRadius = innerRadius + padding` (for `padding <= 24px`).
+### Surfaces, Geometry, Dark Mode & Typography
+- [ ] Alternating surface rhythm (`#ffffff` / `#f5f5f7` light; `#000000` / `#1c1c1e` / `#2c2c2e` dark elevation ladder); zero nested cards, zero decorative glass over photos, zero uppercase eyebrow kickers.
+- [ ] Nested rounded corners obey `outerRadius = innerRadius + padding` (verify via `hig_checker.py concentric`).
 - [ ] Images have explicit `width`/`height` (zero CLS), `fetchpriority="high"` above fold, `loading="lazy"` below fold, and pure neutral `1px` inset outline (`oklch(0 0 0 / 0.09)` light, `oklch(1 0 0 / 0.10)` dark).
 - [ ] Display headings have negative tracking (`-0.02em` to `-0.036em`, floor `-0.04em`) and `text-wrap: balance`; short paragraphs use `text-wrap: pretty`; body measure `65–75ch`; root uses `-webkit-font-smoothing: antialiased`.
-- [ ] Updating prices, counters, timers, and table numbers use `tabular-nums`.
-- [ ] Flex children that truncate include `min-w-0`.
-- [ ] Typography uses true `…` (`Loading…`), curly quotes, and non-breaking spaces where appropriate.
+- [ ] Updating prices, counters, timers, and table numbers use `tabular-nums`; flex children that truncate include `min-w-0`.
+- [ ] Copy is calm, factual, sentence-case, uses true `…` (`Loading…`) and curly quotes, and uses verb + object button labels.
 
 ### Forms, Touch & Browser Chrome
 - [ ] Inputs have proper `type`, `inputMode`, `name`, `autoComplete`, and `spellCheck={false}` on codes/emails; paste is never blocked.
-- [ ] Errors sit inline next to fields; submit focuses the first invalid field; destructive actions require confirmation or undo.
+- [ ] Errors sit inline next to fields; submit focuses first invalid field; destructive actions require confirmation or undo.
 - [ ] `touch-action: manipulation` on buttons/links; `overscroll-behavior: contain` on modals/sheets/drawers; URL reflects filter/tab/pagination state where useful.
 - [ ] Browser surfaces themed (`::selection`, `caret-color`, `color-scheme`, focus ring).
 
@@ -38,19 +37,24 @@
 
 ---
 
-## 2. Quantitative HIG Compliance Tool
+## 2. Automated Verification Tools (`scripts/`)
 
-Run `scripts/hig_checker.py` (stdlib Python 3, zero dependencies):
+Both scripts are zero-dependency Python 3 (stdlib only):
 
+### A. Quantitative HIG Checker (`scripts/hig_checker.py`)
 ```bash
-# Single contrast check (default 4.5:1 normal text; add --large for 3.0:1 large text/UI boundary)
+# Contrast ratio (default 4.5:1 normal text; add --large for 3.0:1 large text / UI boundaries)
 python3 scripts/hig_checker.py contrast "#5A5A5F" "#F5F5F7"
 python3 scripts/hig_checker.py contrast "#86868B" "#FFFFFF" --large
 
-# Single tap-target check (pass >= 44x44; customize via --min 48 for Android or --min 40 for dense desktop)
+# Tap target size (default 44x44 Apple HIG; use --min 48 for Android or --min 40 for dense desktop)
 python3 scripts/hig_checker.py target 44 44
 
-# Batch JSON scorecard (starts at 100, -10 per violation: 90-100 ship, 70-80 fix first, <70 rework)
+# Concentric border radius check / calculator (outer = inner + padding)
+python3 scripts/hig_checker.py concentric 12 8
+python3 scripts/hig_checker.py concentric 12 8 --outer 12
+
+# Batch JSON scorecard (100 base score, -10 per violation)
 python3 scripts/hig_checker.py batch audit.json
 ```
 
@@ -60,16 +64,28 @@ Batch JSON format:
   "checks": [
     { "type": "contrast", "name": "muted-on-band", "fg": "#5A5A5F", "bg": "#F5F5F7" },
     { "type": "contrast", "name": "large-muted", "fg": "#86868B", "bg": "#FFFFFF", "large": true },
-    { "type": "target", "name": "close-button", "w": 44, "h": 44 }
+    { "type": "target", "name": "close-button", "w": 44, "h": 44 },
+    { "type": "concentric", "name": "feature-card", "inner": 12, "padding": 8, "outer": 20 }
   ]
 }
+```
+
+### B. Static Anti-Slop CSS/TSX Linter (`scripts/apple_lint.py`)
+Scans CSS, SCSS, TSX, JSX, and HTML files for mechanical craft regressions (`transition: all`, `ease-in`, `scale(0)`, un-gated hover transforms, missing `prefers-reduced-motion`, `<div onClick>`, stripped focus outlines, tinted image outlines, and uppercase eyebrow kickers):
+
+```bash
+# Lint a directory or specific files
+python3 scripts/apple_lint.py src/
+
+# JSON output for CI pipelines (fail on high or medium severity)
+python3 scripts/apple_lint.py src/ --format json --fail-on medium
 ```
 
 ---
 
 ## 3. UI Code Review Output Format
 
-When reviewing an existing interface with this skill, lead with the **Verdict** (`Approve`, `Needs changes`, or `Block`) and report findings in one markdown table—never split `Before:` / `After:` lines:
+When reviewing an interface with this skill, lead with the **Verdict** (`Approve`, `Needs changes`, or `Block`) and report findings in one markdown table—never split `Before:` / `After:` lines:
 
 | Severity | Location | Before | After | Why |
 | --- | --- | --- | --- | --- |
@@ -85,12 +101,12 @@ Tag verification status clearly: verified by tool/browser/simulator vs. not yet 
 
 `apple-craft` supplies the **structural grammar**—not a one-size-fits-all color scheme. To keep every product unmistakably its own brand:
 
-1. **Keep the Apple neutral foundation:** `#ffffff` / `#f5f5f7` alternating bands, `#f2f2f5` controls, `#e8e8ec` hairlines, layered `oklch` shadows, pure-neutral image outlines, official curves, and critically damped springs.
+1. **Keep the Apple neutral foundation:** `#ffffff` / `#f5f5f7` alternating bands, `#f2f2f5` controls, `#e8e8ec` hairlines, dark elevation ladder (`#000000` → `#1c1c1e` → `#2c2c2e`), layered `oklch` shadows, pure-neutral image outlines, official curves, and critically damped springs.
 2. **Swap exactly three brand variables:**
    - `--brand-action`: one primary commit color verified `>= 4.5:1` with white text (e.g., `#0071e3` cobalt, `#047857` emerald, `#b45309` amber, or `#1d1d1f` obsidian).
    - `--apple-ink`: neutral `#1d1d1f` or a deep tinted ink that harmonizes with the brand accent.
    - Display/body typography: system San Francisco stack for native-feeling utilities, or a self-hosted display/body pairing for editorial products.
-3. **Never tint photo edges or neutral cards heavily**—let real photography and the single action color carry personality.
+3. **Never tint photo edges or neutral cards heavily**—let real photography and the single action color carry identity.
 
 ---
 

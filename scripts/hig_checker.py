@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Apple HIG & WCAG Compliance Checker (stdlib-only)
-Quantitative checks for contrast ratios (4.5:1 normal, 3.0:1 large/UI) and 44x44pt tap targets.
+Quantitative checks for contrast ratios (4.5:1 normal, 3.0:1 large/UI),
+44x44pt tap targets, concentric corner radii, and JSON batch scorecards.
 """
 
 import argparse
@@ -10,7 +11,7 @@ import sys
 
 
 def calculate_luminance(hex_color: str) -> float:
-    """Calculates relative luminance (WCAG 2.x) for a 6-digit hex color."""
+    """Calculates relative luminance (WCAG 2.x) for a 6-digit or 3-digit hex color."""
     cleaned = hex_color.strip().lstrip("#")
     if len(cleaned) == 3:
         cleaned = "".join(c * 2 for c in cleaned)
@@ -32,6 +33,15 @@ def check_contrast(fg: str, bg: str) -> float:
     if l1 < l2:
         l1, l2 = l2, l1
     return round((l1 + 0.05) / (l2 + 0.05), 2)
+
+
+def expected_concentric_outer(inner: float, padding: float) -> float:
+    """Returns concentric outer radius (outer = inner + padding)."""
+    return round(inner + padding, 2)
+
+
+def _fmt_num(val: float) -> str:
+    return str(int(val)) if float(val).is_integer() else f"{val:g}"
 
 
 def main() -> int:
@@ -56,6 +66,19 @@ def main() -> int:
         type=int,
         default=44,
         help="Minimum dimension (default: 44 for Apple HIG; use 48 for Android, 40 for dense desktop)",
+    )
+
+    concentric_parser = subparsers.add_parser(
+        "concentric",
+        help="Compute or verify concentric border radius (outer = inner + padding)",
+    )
+    concentric_parser.add_argument("inner", type=float, help="Inner element radius (px/pt)")
+    concentric_parser.add_argument("padding", type=float, help="Padding between inner and outer (px/pt)")
+    concentric_parser.add_argument(
+        "--outer",
+        type=float,
+        default=None,
+        help="Actual outer radius to verify against inner + padding (tolerance +-1px)",
     )
 
     batch_parser = subparsers.add_parser("batch", help="Batch check from JSON file")
@@ -85,6 +108,35 @@ def main() -> int:
         print(f"Tap Target: {args.width}x{args.height} (min {args.min_size}x{args.min_size}) [PASSED]")
         return 0
 
+    if args.command == "concentric":
+        if args.inner < 0 or args.padding < 0:
+            print("Error: inner and padding must be non-negative.", file=sys.stderr)
+            return 2
+        if args.padding > 24:
+            print(
+                f"Note: padding {_fmt_num(args.padding)}px > 24px — treat outer and inner as independent surfaces."
+            )
+            return 0
+        expected = expected_concentric_outer(args.inner, args.padding)
+        if args.outer is None:
+            print(
+                f"Recommended Outer Radius: {_fmt_num(expected)}px "
+                f"(inner {_fmt_num(args.inner)} + padding {_fmt_num(args.padding)})"
+            )
+            return 0
+        diff = abs(args.outer - expected)
+        if diff <= 1.0:
+            print(
+                f"Concentric Radius: outer {_fmt_num(args.outer)}px matches "
+                f"expected {_fmt_num(expected)}px [PASSED]"
+            )
+            return 0
+        print(
+            f"Concentric Radius: outer {_fmt_num(args.outer)}px != "
+            f"expected {_fmt_num(expected)}px (inner {_fmt_num(args.inner)} + padding {_fmt_num(args.padding)}) [FAILED]"
+        )
+        return 1
+
     if args.command == "batch":
         results = {"score": 100, "violations": []}
         try:
@@ -109,6 +161,17 @@ def main() -> int:
                             f"Target {w}x{h} (< {min_size}x{min_size}) small for {name}"
                         )
                         results["score"] = max(0, results["score"] - 10)
+                elif check_type == "concentric":
+                    inner = float(item["inner"])
+                    padding = float(item["padding"])
+                    outer = float(item["outer"])
+                    if padding <= 24:
+                        expected = expected_concentric_outer(inner, padding)
+                        if abs(outer - expected) > 1.0:
+                            results["violations"].append(
+                                f"Concentric outer {_fmt_num(outer)}px != expected {_fmt_num(expected)}px for {name}"
+                            )
+                            results["score"] = max(0, results["score"] - 10)
             print(json.dumps(results, indent=2))
             return 1 if results["violations"] else 0
         except Exception as err:
